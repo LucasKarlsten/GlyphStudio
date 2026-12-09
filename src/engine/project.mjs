@@ -1,12 +1,12 @@
 import { EFFECTS } from './effects.mjs';
+import { CLIP_TYPES, MAX_CLIPS } from './timeline.mjs';
 const numberBetween=(n,min,max)=>Number.isFinite(n)&&n>=min&&n<=max;
 export function valid(p) {
-  return !!(p&&Number.isInteger(p.width)&&numberBetween(p.width,10,100)&&
+  return !!(p&&(p.version===undefined||p.version===2||p.version===3)&&Number.isInteger(p.width)&&numberBetween(p.width,10,100)&&
     Number.isInteger(p.height)&&numberBetween(p.height,3,35)&&numberBetween(p.duration,.2,10)&&
     Number.isInteger(p.fps)&&numberBetween(p.fps,5,30)&&Array.isArray(p.layers)&&p.layers.length>0&&p.layers.length<=50&&
     p.layers.every(l=>l&&typeof l.name==='string'&&typeof l.text==='string'&&l.text.length<=20000&&
-      EFFECTS.includes(l.effect)&&EFFECTS.includes(l.effect2??'none')&&
-      numberBetween(l.strength??1,0,1)&&numberBetween(l.strength2??1,0,1)&&
+      (p.version===3 ? typeof l.id==='string'&&l.id.length>0&&p.layers.filter(o=>o?.id===l.id).length===1&&l.end>=l.start&&Array.isArray(l.effects)&&l.effects.length<=MAX_CLIPS&&new Set(l.effects.map(c=>c?.id)).size===l.effects.length&&l.effects.every(c=>c&&typeof c.id==='string'&&c.id.length>0&&CLIP_TYPES.includes(c.type)&&numberBetween(c.start,0,p.duration)&&numberBetween(c.end,0,p.duration)&&c.end>c.start&&numberBetween(c.strength,0,1)) : EFFECTS.includes(l.effect)&&EFFECTS.includes(l.effect2??'none')&&numberBetween(l.strength??1,0,1)&&numberBetween(l.strength2??1,0,1))&&
       numberBetween(l.start,0,p.duration)&&numberBetween(l.end,0,p.duration)&&
       Array.isArray(l.keys)&&l.keys.length>0&&l.keys.length<=1000&&
       new Set(l.keys.map(k=>k?.t)).size===l.keys.length&&

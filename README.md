@@ -18,9 +18,28 @@ Open http://127.0.0.1:5173. For regression tests, run `npm test` (Bash required)
 
 Choose from 16 original, editable ASCII glyphs. Replace art on the selected layer to keep its motion, or add a new animated layer. The default demo uses Spark; all icons use a 16-column by 9-row grid and work with the existing printable-ASCII Bash exporter.
 
-## Motion controls
+## Timeline (v0.3 development)
 
-Each layer can combine two effects (including orbital assembly, glitch and gravity drop), with independent strength sliders and a shared start/end window. Old single-effect projects with valid timing remain supported. Drag timeline diamonds to move keyframes, snapped to the project FPS; collisions are rejected rather than overwriting another key. Color now interpolates between keyframes. Preview and Bash export share the same deterministic renderer.
+Objects own their artwork, visibility interval, transform keyframes and independent effect clips. Click an effect to add it at the playhead, or drag it onto an object track. Drag a clip to move it; drag its left/right edge to trim. Select a clip for its inspector or expand/collapse an object. Undo/redo stores up to 100 project snapshots. Save/export uses the same deterministic engine as preview.
+
+Effects are evaluated in stored order, with independent start/end/strength. Normal effects settle at their end; fade-in and fade-out affect visibility before/after their clips respectively. Object visibility is independent of effect timing. Up to 64 effects per object. Existing valid v0.2 projects are migrated on load; old effect windows become clips, and old objects remain visible from their original start until project end. The saved v3 format is not readable by v0.2.
+
+Object bars can be trimmed at either edge to change visibility without deleting effects or keyframes. Drag the middle to move the object together with its effects and keys, within project bounds.
+
+Drag the green playhead handle or scrub the time ruler to seek through frames. Left/Right steps by one rendered frame at project FPS, including the final partial frame. Scrubbing pauses playback without editing the project.
+
+## Canvas and coordinates
+
+Columns and rows define the exported character grid. Drag visible artwork directly in the terminal preview; the selected object is outlined, and its base position snaps to whole cells. Static objects move their sole keyframe; animated objects receive a position keyframe at the playhead. Inspector X/Y are relative to the center of the visible artwork: positive X is right, positive Y is down. Canvas resizing preserves relative coordinates, with half-cell ties rounded toward the upper left. Existing JSON stores absolute positions for compatibility. Oversized or out-of-bounds objects produce warnings; effects may travel beyond the canvas and are clipped by the renderer. Preview dragging clamps the base artwork where possible. Undo/redo includes object movement.
+
+## Keyboard shortcuts
+
+- Left / Right: previous / next frame (outside form fields).
+- Ctrl/Cmd+C / Ctrl/Cmd+V: copy and paste the selected object, effect or keyframe at the playhead. Effects and keyframes paste onto the selected object. The internal clipboard is local to the editor session; text fields retain native copy/paste. Objects preserve their entire animation and receive new IDs. Pasted clips shift earlier if needed to fit the project.
+- Delete / Backspace: remove selected object, effect clip or keyframe. The final object and final keyframe of each object are protected.
+- Ctrl/Cmd+Z: undo; Ctrl/Cmd+Shift+Z: redo.
+
+Shortcuts do not intercept typing in form fields. On desktop, the timeline stays anchored and panels scroll independently.
 
 ## Architecture
 

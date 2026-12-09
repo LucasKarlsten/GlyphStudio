@@ -3,6 +3,12 @@ export const EFFECTS = Object.freeze(['none','assemble','reveal','decode','wave'
 export function hash(x,y,seed=0) {
   return ((Math.imul(x+17,73856093)^Math.imul(y+31,19349663)^Math.imul(seed+1,83492791))>>>0)/4294967296;
 }
+// Avalanche the coordinate hash for time-varying effects.
+function noise(x,y,seed) {
+  let n=(Math.imul(x+17,73856093)^Math.imul(y+31,19349663)^Math.imul(seed+1,83492791))>>>0;
+  n=Math.imul(n^(n>>>16),0x7feb352d);n=Math.imul(n^(n>>>15),0x846ca68b);
+  return ((n^(n>>>16))>>>0)/4294967296;
+}
 export function applyEffect(cell, effect, strength, {x,y,t,q,width}) {
   if (effect==='none' || strength===0 || q>=1) return cell;
   const h=hash(x,y), remaining=1-q;
@@ -30,8 +36,8 @@ export function applyEffect(cell, effect, strength, {x,y,t,q,width}) {
     }
     case 'glitch': {
       const tick=Math.floor(t*16);
-      if(hash(0,y,tick)<remaining*strength*.65) result.dx+=(hash(1,y,tick)-.5)*14*remaining*strength;
-      if(hash(x,y,tick)<remaining*strength*.3) result.ch='#%+*'[Math.floor(h*4)];
+      if(noise(0,y,tick)<remaining*strength*.65) result.dx+=(noise(1,y,tick)-.5)*14*remaining*strength;
+      if(noise(x,y,tick)<remaining*strength*.3) result.ch='#%+*'[Math.floor(h*4)];
       break;
     }
     case 'drop':
