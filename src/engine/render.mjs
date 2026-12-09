@@ -14,7 +14,8 @@ export function pose(layer,t) {
   const p=(easing[b.ease]||easing.linear)((t-a.t)/(b.t-a.t));
   return {x:a.x+(b.x-a.x)*p,y:a.y+(b.y-a.y)*p,opacity:a.opacity+(b.opacity-a.opacity)*p,color:mixColor(a.color,b.color,p),ease:b.ease};
 }
-export function render(p,t) {
+// Optional hit map tracks the topmost object contributing each visible cell.
+export function render(p,t,hitMap=null) {
   const grid=Array.from({length:p.height},()=>Array.from({length:p.width},()=>({ch:' ',color:''})));
   for(const l of p.layers) {
     if(l.hidden||t<l.start||(Array.isArray(l.effects)&&t>l.end))continue;
@@ -35,7 +36,7 @@ export function render(p,t) {
         }
         if(!cell.visible)continue;
         const xx=Math.round(s.x+x+cell.dx),yy=Math.round(s.y+y+cell.dy);
-        if(xx>=0&&xx<p.width&&yy>=0&&yy<p.height)grid[yy][xx]={ch:cell.ch,color:s.color};
+        if(xx>=0&&xx<p.width&&yy>=0&&yy<p.height){grid[yy][xx]={ch:cell.ch,color:s.color};if(hitMap)hitMap[yy][xx]=l.id??null;}
       }
     }
   }
