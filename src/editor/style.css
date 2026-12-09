@@ -19,3 +19,6 @@
 #message{min-height:1.5em;margin:8px 0 0}.key.selected{background:#8ce4bc;border-color:#fff}.object-bar.selected,.effect-clip.selected{outline:1px solid #f0d496;outline-offset:-1px}
 
 .object-bar{cursor:grab;touch-action:none}.object-bar:active,.effect-clip:active{cursor:grabbing}.object-bar .trim{background:#a5efce30}.object-bar .trim:hover,.effect-clip .trim:hover{background:#ffffff80}
+
+/* Ruler scrubbing never intercepts object/FX drag handles below it. */
+.ruler .rail{touch-action:none;user-select:none;cursor:ew-resize}.ruler .rail>.playhead:not(.playhead-handle){display:none}.playhead-handle{pointer-events:auto;cursor:ew-resize;z-index:6;background:#8ce4bc}.playhead-handle::before{content:'';position:absolute;left:-6px;top:0;width:14px;height:12px;background:#8ce4bc;clip-path:polygon(0 0,100% 0,100% 50%,50% 100%,0 50%)}.playhead-handle::after{content:'';position:absolute;inset:0 -8px}.playhead-handle:focus-visible::before{background:#fff}.ruler .tick:last-of-type{transform:translateX(-100%)}
