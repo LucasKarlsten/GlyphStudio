@@ -1,4 +1,4 @@
-import { artBounds, fitsCanvas, boundPosition, positionFits } from '../engine/geometry.mjs';
+import { artBounds, fitsCanvas, boundPosition, positionFits, centerOrigin, toCentered, fromCentered, recenterKeys } from '../engine/geometry.mjs';
 import { ICONS, iconText } from '../examples/default-icons.mjs';
 import { pose, render } from '../engine/render.mjs';
 import { validateProject } from '../engine/project.mjs';
@@ -172,16 +172,16 @@ function inspect(){
   const k=selection==='key'?l.keys.find(k=>k.t===keyTime):pose(l,time);
   if(!k)return;
   p.append(element('h2','',selection==='key'?'Edit keyframe':'Transform at playhead'));
-  const values={...k};
-  for(const [prop,label] of [['x','X'],['y','Y'],['opacity','Opacity'],['color','Color'],['ease','Easing']]){
+  const values={...k,...toCentered(l.text,k.x,k.y,project.width,project.height)};
+  for(const [prop,label] of [['x','X (center = 0)'],['y','Y (center = 0)'],['opacity','Opacity'],['color','Color'],['ease','Easing']]){
     const opts=prop==='color'?{type:'color'}:prop==='ease'?{choices:[['linear','Linear'],['in','Ease in'],['out','Ease out'],['inout','Ease in/out']]}:prop==='opacity'?{min:0,max:1,step:.05}:{step:1};
-    field(p,label,values[prop]??'out',v=>{values[prop]=v;if(selection==='key')change(()=>k[prop]=v);},opts);
+    field(p,label,values[prop]??'out',v=>{values[prop]=v;if(selection==='key')change(()=>{if(prop==='x'||prop==='y'){const pos=fromCentered(l.text,values.x,values.y,project.width,project.height);Object.assign(k,boundPosition(l.text,pos.x,pos.y,project.width,project.height));}else k[prop]=v;});},opts);
   }
   if(selection==='key'){
     field(p,'Time (s)',k.t,v=>change(()=>{l.keys=moveKeyframe(l.keys,k.t,v,project.duration,project.fps);keyTime=snapTime(v,project.duration,project.fps);time=keyTime;}),{min:0,max:project.duration,step:.01});
     p.append(button('Delete keyframe',removeSelection));
   }else{
-    p.append(button('+ Set keyframe',()=>change(()=>{const t=snapTime(time,project.duration,project.fps);l.keys=l.keys.filter(k=>Math.abs(k.t-t)>.001);l.keys.push(key(t,values.x,values.y,values.opacity,values.color,values.ease));l.keys.sort((a,b)=>a.t-b.t);selection='key';keyTime=t;time=t;}),'primary'));
+    p.append(button('+ Set keyframe',()=>change(()=>{const t=snapTime(time,project.duration,project.fps);l.keys=l.keys.filter(k=>Math.abs(k.t-t)>.001);const pos=fromCentered(l.text,values.x,values.y,project.width,project.height),bounded=boundPosition(l.text,pos.x,pos.y,project.width,project.height);l.keys.push(key(t,bounded.x,bounded.y,values.opacity,values.color,values.ease));l.keys.sort((a,b)=>a.t-b.t);selection='key';keyTime=t;time=t;}),'primary'));
     p.append(button('Delete object',removeSelection));
   }
 }
@@ -238,8 +238,8 @@ function timeline(){
 function draw(){repairSelection();for(const id of ['width','height','duration','fps'])$(id).value=project[id];$('seek').max=project.duration;$('dimensions').textContent=project.width+' × '+project.height+' · '+project.fps+' FPS';const oversized=project.layers.filter(l=>!fitsCanvas(l.text,project.width,project.height));const outside=project.layers.filter(l=>fitsCanvas(l.text,project.width,project.height)&&l.keys.some(k=>!positionFits(l.text,k.x,k.y,project.width,project.height)));$('canvas-warning').textContent=[oversized.length?oversized.length+' object(s) too large for canvas.': '',outside.length?outside.length+' object(s) have positions outside canvas.':''].filter(Boolean).join(' ');timeline();inspect();preview();updateHistory();}
 $('seek').oninput=e=>seek(Number(e.target.value));$('reset').onclick=()=>seek(0);
 $('play').onclick=()=>{if(playing){stop();return;}if(time>=project.duration)time=0;playing=true;origin=performance.now()-time*1000;$('play').textContent='Ⅱ Pause';function tick(n){if(!playing)return;time=(n-origin)/1000;if(time>=project.duration){if($('loop').checked){time=0;origin=n;}else{time=project.duration;stop();}}preview();if(playing)raf=requestAnimationFrame(tick);else inspect();}raf=requestAnimationFrame(tick);};
-for(const id of ['width','height','duration','fps'])$(id).onchange=()=>change(()=>{const e=$(id);project[id]=clamp(Number(e.value),Number(e.min),Number(e.max));if(id!=='duration')project[id]=Math.round(project[id]);for(const l of project.layers){l.start=Math.min(l.start,project.duration);l.end=Math.min(l.end,project.duration);l.effects=l.effects.map(c=>({...c,end:Math.min(c.end,project.duration)})).filter(c=>c.start<c.end);l.keys=[...new Map(l.keys.map(k=>[Math.min(k.t,project.duration),{...k,t:Math.min(k.t,project.duration)}])).values()];}});
-function addObject(name,text){change(()=>{if(project.layers.length>=50)throw Error('Object limit reached');const id=uid(),rows=text.split('\n'),w=Math.max(...rows.map(r=>r.length));project.layers.push({id,name,text,start:0,end:project.duration,keys:[key(0,Math.max(0,Math.floor((project.width-w)/2)),Math.max(0,Math.floor((project.height-rows.length)/2)))],effects:[]});selected=id;selection='object';});}
+for(const id of ['width','height','duration','fps'])$(id).onchange=()=>change(()=>{const e=$(id),oldWidth=project.width,oldHeight=project.height;project[id]=clamp(Number(e.value),Number(e.min),Number(e.max));if(id!=='duration')project[id]=Math.round(project[id]);for(const l of project.layers){if(id==='width'||id==='height')l.keys=recenterKeys(l,oldWidth,oldHeight,project.width,project.height);l.start=Math.min(l.start,project.duration);l.end=Math.min(l.end,project.duration);l.effects=l.effects.map(c=>({...c,end:Math.min(c.end,project.duration)})).filter(c=>c.start<c.end);l.keys=[...new Map(l.keys.map(k=>[Math.min(k.t,project.duration),{...k,t:Math.min(k.t,project.duration)}])).values()];}});
+function addObject(name,text){change(()=>{if(project.layers.length>=50)throw Error('Object limit reached');const id=uid(),pos=centerOrigin(text,project.width,project.height);project.layers.push({id,name,text,start:0,end:project.duration,keys:[key(0,pos.x,pos.y)],effects:[]});selected=id;selection='object';});}
 for(const name of Object.keys(ICONS)){const o=element('option','',name);o.value=name;$('icon-choice').append(o);}
 $('icon-choice').value='Spark';const showIcon=()=>$('icon-preview').textContent=iconText($('icon-choice').value);$('icon-choice').onchange=showIcon;showIcon();
 $('icon-add').onclick=()=>addObject($('icon-choice').value,iconText($('icon-choice').value));$('icon-replace').onclick=()=>change(()=>object().text=iconText($('icon-choice').value));$('add').onclick=()=>addObject('Text','YOUR TEXT');
