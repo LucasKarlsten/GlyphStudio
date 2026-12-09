@@ -17,3 +17,5 @@
   #tracks .ruler{position:sticky;top:0;z-index:10;background:#101419}
 }
 #message{min-height:1.5em;margin:8px 0 0}.key.selected{background:#8ce4bc;border-color:#fff}.object-bar.selected,.effect-clip.selected{outline:1px solid #f0d496;outline-offset:-1px}
+
+.object-bar{cursor:grab;touch-action:none}.object-bar:active,.effect-clip:active{cursor:grabbing}.object-bar .trim{background:#a5efce30}.object-bar .trim:hover,.effect-clip .trim:hover{background:#ffffff80}
