@@ -26,8 +26,11 @@ Effects are evaluated in stored order, with independent start/end/strength. Norm
 
 Object bars can be trimmed at either edge to change visibility without deleting effects or keyframes. Drag the middle to move the object together with its effects and keys, within project bounds.
 
+Drag the green playhead handle or scrub the time ruler to seek through frames. Left/Right steps by one rendered frame at project FPS, including the final partial frame. Scrubbing pauses playback without editing the project.
+
 ## Keyboard shortcuts
 
+- Left / Right: previous / next frame (outside form fields).
 - Ctrl/Cmd+C / Ctrl/Cmd+V: copy and paste the selected object, effect or keyframe at the playhead. Effects and keyframes paste onto the selected object. The internal clipboard is local to the editor session; text fields retain native copy/paste. Objects preserve their entire animation and receive new IDs. Pasted clips shift earlier if needed to fit the project.
 - Delete / Backspace: remove selected object, effect clip or keyframe. The final object and final keyframe of each object are protected.
 - Ctrl/Cmd+Z: undo; Ctrl/Cmd+Shift+Z: redo.
