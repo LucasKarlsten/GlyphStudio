@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {artBounds, fitsCanvas, boundPosition, positionFits, centerOrigin, toCentered, fromCentered, recenterKeys} from '../src/engine/geometry.mjs';
+import {render} from '../src/engine/render.mjs';
+import {createTimelineDemo} from '../src/examples/timeline-demo.mjs';
+test('art bounds ignore whitespace padding',()=>{assert.deepEqual(artBounds('   \n  X \n  XX'),{left:2,top:1,right:3,bottom:2,width:2,height:2});assert.equal(artBounds('  '),null);});
+test('centered zero aligns visible art independently of canvas size',()=>{for(const [w,h] of [[40,20],[41,19],[80,30]]){const text='   XX\n   XX';const p=fromCentered(text,0,0,w,h);assert.deepEqual(toCentered(text,p.x,p.y,w,h),{x:0,y:0});assert.equal(p.x+3,Math.floor((w-2)/2));assert.equal(p.y,Math.floor((h-2)/2));}});
+test('drag clamps art to canvas edges',()=>{const text='  XX\n  XX';assert.deepEqual(boundPosition(text,-100,100,40,20),{x:-2,y:18});assert.ok(positionFits(text,-2,18,40,20));assert.ok(!positionFits(text,-3,18,40,20));assert.equal(fitsCanvas(text,1,1),false);});
+test('canvas resize preserves center-relative keyframes',()=>{const l={text:'XX',keys:[{t:0,x:19,y:9},{t:1,x:22,y:7}]};const keys=recenterKeys(l,40,20,60,30);for(let i=0;i<keys.length;i++)assert.deepEqual(toCentered(l.text,keys[i].x,keys[i].y,60,30),toCentered(l.text,l.keys[i].x,l.keys[i].y,40,20));});
+test('hit map records topmost rendered object without changing frame',()=>{const p=createTimelineDemo();const l=p.layers[0];l.effects=[];l.text='X';l.keys=[{t:0,x:2,y:2,opacity:1,color:'#ffffff',ease:'linear'}];const q=structuredClone(l);q.id='top';p.layers=[l,q];const map=Array.from({length:p.height},()=>Array(p.width).fill(null));assert.deepEqual(render(p,1,map),render(p,1));assert.equal(map[2][2],'top');assert.equal(map[0][0],null);});
