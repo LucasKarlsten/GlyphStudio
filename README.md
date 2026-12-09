@@ -24,8 +24,11 @@ Objects own their artwork, visibility interval, transform keyframes and independ
 
 Effects are evaluated in stored order, with independent start/end/strength. Normal effects settle at their end; fade-in and fade-out affect visibility before/after their clips respectively. Object visibility is independent of effect timing. Up to 64 effects per object. Existing valid v0.2 projects are migrated on load; old effect windows become clips, and old objects remain visible from their original start until project end. The saved v3 format is not readable by v0.2.
 
+Object bars can be trimmed at either edge to change visibility without deleting effects or keyframes. Drag the middle to move the object together with its effects and keys, within project bounds.
+
 ## Keyboard shortcuts
 
+- Ctrl/Cmd+C / Ctrl/Cmd+V: copy and paste the selected object, effect or keyframe at the playhead. Effects and keyframes paste onto the selected object. The internal clipboard is local to the editor session; text fields retain native copy/paste. Objects preserve their entire animation and receive new IDs. Pasted clips shift earlier if needed to fit the project.
 - Delete / Backspace: remove selected object, effect clip or keyframe. The final object and final keyframe of each object are protected.
 - Ctrl/Cmd+Z: undo; Ctrl/Cmd+Shift+Z: redo.
 
