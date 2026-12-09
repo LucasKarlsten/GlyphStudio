@@ -1,0 +1,42 @@
+// Stateless effects. Every effect settles into the original artwork at progress 1.
+export const EFFECTS = Object.freeze(['none','assemble','reveal','decode','wave','orbit','glitch','drop']);
+export function hash(x,y,seed=0) {
+  return ((Math.imul(x+17,73856093)^Math.imul(y+31,19349663)^Math.imul(seed+1,83492791))>>>0)/4294967296;
+}
+export function applyEffect(cell, effect, strength, {x,y,t,q,width}) {
+  if (effect==='none' || strength===0 || q>=1) return cell;
+  const h=hash(x,y), remaining=1-q;
+  const result={...cell};
+  switch(effect) {
+    case 'assemble':
+      result.dx+=(hash(x,y,2)-.5)*24*remaining**2*strength;
+      result.dy+=(hash(x,y,3)-.5)*12*remaining**2*strength;
+      if(q<h*.35*strength) result.visible=false;
+      break;
+    case 'reveal':
+      if(x>=Math.ceil(width*(1-remaining*strength))) result.visible=false;
+      break;
+    case 'decode':
+      if(q<h && (strength===1||hash(x,y,5)<strength)) result.ch='@#%01*+'[Math.floor(hash(x,y,Math.floor(t*20))*7)];
+      break;
+    case 'wave':
+      result.dy+=Math.sin(x*.45+t*9)*2*remaining*strength;
+      break;
+    case 'orbit': {
+      const angle=h*2*Math.PI+t*9;
+      result.dx+=Math.cos(angle)*12*remaining**2*strength;
+      result.dy+=Math.sin(angle)*5*remaining**2*strength;
+      break;
+    }
+    case 'glitch': {
+      const tick=Math.floor(t*16);
+      if(hash(0,y,tick)<remaining*strength*.65) result.dx+=(hash(1,y,tick)-.5)*14*remaining*strength;
+      if(hash(x,y,tick)<remaining*strength*.3) result.ch='#%+*'[Math.floor(h*4)];
+      break;
+    }
+    case 'drop':
+      result.dy-=8*(1-q*q)*strength*(.5+h*.5);
+      break;
+  }
+  return result;
+}
