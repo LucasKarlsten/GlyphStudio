@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { pose, render } from '../src/engine/render.mjs';
+import { createDemo } from '../src/examples/demo.mjs';
+import { validateProject } from '../src/engine/project.mjs';
+import { exportBash } from '../src/exporters/bash.mjs';
+import { spawnSync } from 'node:child_process';
+test('demo validates and renders deterministic frames',()=>{const p=createDemo(); validateProject(p); const f=render(p,.8); assert.deepEqual(f,render(p,.8)); assert.equal(f.length,p.height); assert.ok(f.every(r=>r.length===p.width));});
+test('linear interpolation and endpoint clamping',()=>{const l={keys:[{t:0,x:0,y:0,opacity:1,color:'#ffffff',ease:'linear'},{t:2,x:8,y:4,opacity:0,color:'#ffffff',ease:'linear'}]}; assert.equal(pose(l,1).x,4); assert.equal(pose(l,1).opacity,.5); assert.equal(pose(l,-1).x,0); assert.equal(pose(l,3).x,8);});
+test('invalid project rejected',()=>assert.throws(()=>validateProject({...createDemo(),fps:0}),/Invalid project/));
+test('Bash export parses and skips noninteractive execution',()=>{const p=createDemo();p.layers[0].text="a'$(echo unsafe)";const script=exportBash(p);const syntax=spawnSync('bash',['-n'],{input:script,encoding:'utf8'});assert.equal(syntax.status,0,syntax.stderr);const run=spawnSync('bash',[],{input:script,encoding:'utf8'});assert.equal(run.status,0,run.stderr);assert.equal(run.stderr,'');});
+test('control characters rejected by exporter',()=>{const p=createDemo();p.layers[0].text='\x1b[2J';assert.throws(()=>exportBash(p),/printable ASCII/);});
