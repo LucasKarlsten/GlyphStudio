@@ -28,6 +28,10 @@ Object bars can be trimmed at either edge to change visibility without deleting 
 
 Drag the green playhead handle or scrub the time ruler to seek through frames. Left/Right steps by one rendered frame at project FPS, including the final partial frame. Scrubbing pauses playback without editing the project.
 
+## Canvas and coordinates
+
+Columns and rows define the exported character grid. Drag visible artwork directly in the terminal preview; the selected object is outlined, and its base position snaps to whole cells. Static objects move their sole keyframe; animated objects receive a position keyframe at the playhead. Inspector X/Y are relative to the center of the visible artwork: positive X is right, positive Y is down. Canvas resizing preserves relative coordinates, with half-cell ties rounded toward the upper left. Existing JSON stores absolute positions for compatibility. Oversized or out-of-bounds objects produce warnings; effects may travel beyond the canvas and are clipped by the renderer. Preview dragging clamps the base artwork where possible. Undo/redo includes object movement.
+
 ## Keyboard shortcuts
 
 - Left / Right: previous / next frame (outside form fields).
