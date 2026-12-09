@@ -22,9 +22,18 @@ export function positionFits(text,x,y,width,height) {
   const b=artBounds(text);
   return !b||(Math.round(x)+b.left>=0&&Math.round(y)+b.top>=0&&Math.round(x)+b.right<width&&Math.round(y)+b.bottom<height);
 }
-export function positionedKeys(layer,time,x,y,width,height) {
-  const pos=boundPosition(layer.text,x,y,width,height);
-  if(layer.keys.length===1)return [{...layer.keys[0],...pos}];
-  // For animated objects, edit only the pose at the current playhead.
-  return layer.keys.map(k=>k.t===time?{...k,...pos}:k);
+// Center coordinates refer to the visible artwork's center, rounded to the cell grid.
+export function centerOrigin(text,width,height) {
+  const b=artBounds(text);
+  return b?{x:Math.floor((width-b.width)/2)-b.left,y:Math.floor((height-b.height)/2)-b.top}:{x:Math.floor(width/2),y:Math.floor(height/2)};
+}
+export function toCentered(text,x,y,width,height) {
+  const o=centerOrigin(text,width,height);return {x:x-o.x,y:y-o.y};
+}
+export function fromCentered(text,x,y,width,height) {
+  const o=centerOrigin(text,width,height);return {x:x+o.x,y:y+o.y};
+}
+export function recenterKeys(layer,oldWidth,oldHeight,width,height) {
+  const a=centerOrigin(layer.text,oldWidth,oldHeight),b=centerOrigin(layer.text,width,height);
+  return layer.keys.map(k=>({...k,x:k.x+b.x-a.x,y:k.y+b.y-a.y}));
 }
