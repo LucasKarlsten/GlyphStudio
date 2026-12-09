@@ -1,7 +1,7 @@
 import { ICONS, iconText } from '../examples/default-icons.mjs';
 import { pose, render } from '../engine/render.mjs';
 import { validateProject } from '../engine/project.mjs';
-import { CLIP_TYPES, MAX_CLIPS, migrateProject, adjustClip, clamp } from '../engine/timeline.mjs';
+import { CLIP_TYPES, MAX_CLIPS, migrateProject, adjustClip, adjustObject, pasteItem, clamp } from '../engine/timeline.mjs';
 import { snapTime, moveKeyframe } from '../engine/keyframes.mjs';
 import { createTimelineDemo } from '../examples/timeline-demo.mjs';
 import { exportBash } from '../exporters/bash.mjs';
@@ -11,6 +11,7 @@ const names={'assemble':'Particle assembly','orbit':'Orbital assembly','drop':'G
 const colors={assemble:'#367b67',orbit:'#367b67',drop:'#527b8b',glitch:'#795c9a',wave:'#3e729c',decode:'#997340',reveal:'#997340','fade-in':'#9b5267','fade-out':'#9b5267'};
 let project=createTimelineDemo(),time=0,selected=project.layers[0].id,selection='object',clipId=null,keyTime=null,playing=false,raf=0,origin=0;
 const collapsed=new Set(),past=[],future=[];
+let clipboard=null;
 const object=()=>project.layers.find(l=>l.id===selected);
 const clip=()=>object()?.effects.find(c=>c.id===clipId);
 const msg=s=>$('message').textContent=s;
@@ -41,6 +42,33 @@ function field(parent,label,value,fn,options={}){
   else if(options.type==='textarea'){input=element('textarea');input.spellcheck=false;}
   else{input=element('input');input.type=options.type??'number';if(options.min!==undefined)input.min=options.min;if(options.max!==undefined)input.max=options.max;if(options.step!==undefined)input.step=options.step;}
   input.value=value;input.onchange=()=>{const v=input.type==='number'||input.type==='range'?Number(input.value):input.value;if(typeof v==='number'&&!Number.isFinite(v))return;fn(v);};wrap.append(input);parent.append(wrap);return input;
+}
+function copySelection(){
+  const l=object();if(!l)return;
+  const value=selection==='clip'?clip():selection==='key'?l.keys.find(k=>k.t===keyTime):l;
+  if(!value)return;
+  clipboard={kind:selection,value:structuredClone(value)};
+  msg('Copied '+(selection==='object'?l.name:selection==='clip'?names[value.type]:'keyframe')+'.');
+}
+function pasteSelection(){
+  if(!clipboard)return;
+  change(()=>{
+    const kind=clipboard.kind,l=object(),at=snapTime(time,project.duration,project.fps);
+    if(kind==='object'){
+      if(project.layers.length>=50)throw Error('Object limit reached');
+      const pasted=pasteItem(clipboard,at,project.duration,uid);
+      project.layers.splice(project.layers.indexOf(l)+1,0,pasted);selected=pasted.id;selection='object';time=pasted.start;
+    }else if(kind==='clip'){
+      if(l.effects.length>=MAX_CLIPS)throw Error('Effect limit reached');
+      const pasted=pasteItem(clipboard,at,project.duration,uid);
+      l.effects.push(pasted);selection='clip';clipId=pasted.id;time=pasted.start;
+    }else{
+      const pasted=pasteItem(clipboard,at,project.duration,uid);
+      if(l.keys.some(k=>Math.abs(k.t-pasted.t)<.0005))throw Error('A keyframe already occupies that time');
+      l.keys.push(pasted);l.keys.sort((a,b)=>a.t-b.t);selection='key';keyTime=pasted.t;time=pasted.t;
+    }
+    collapsed.delete(selected);msg('Pasted '+kind+'.');
+  });
 }
 function removeSelection(){
   const l=object();if(!l)return;
@@ -100,13 +128,13 @@ function addEffect(type,id=selected,start=time){
 function at(e,rail){const r=rail.getBoundingClientRect();return clamp((e.clientX-r.left)/r.width*project.duration,0,project.duration);}
 function row(label,cls=''){const r=element('div','track '+cls),title=element('div','track-label',label),rail=element('div','rail');r.append(title,rail);rail.append(element('div','playhead'));return {r,title,rail};}
 function position(bar,start,end){bar.style.left=100*start/project.duration+'%';bar.style.width=100*(end-start)/project.duration+'%';}
-function bindClip(bar,rail,l,c){
+function bindClip(bar,rail,l,c,kind='clip',group=null){
   let drag=null;
-  bar.onpointerdown=e=>{if(e.button!==0)return;e.stopPropagation();stop();bar.setPointerCapture(e.pointerId);drag={id:e.pointerId,x:e.clientX,mode:e.target.dataset.edge??'move',original:{...c},before:clone()};selected=l.id;selection='clip';clipId=c.id;};
-  bar.onpointermove=e=>{if(!drag||e.pointerId!==drag.id)return;const d=(e.clientX-drag.x)/rail.clientWidth*project.duration;if(Math.abs(e.clientX-drag.x)<3&&!drag.moved)return;drag.moved=true;const original=drag.original,base=drag.mode==='end'?original.end:original.start;Object.assign(c,adjustClip(original,drag.mode,snapTime(base+d,project.duration,project.fps),project.duration));position(bar,c.start,c.end);preview();};
-  bar.onpointerup=e=>{if(!drag||drag.id!==e.pointerId)return;e.stopPropagation();if(drag.moved)record(drag.before);drag=null;draw();};
+  bar.onpointerdown=e=>{if(e.button!==0)return;e.stopPropagation();stop();bar.setPointerCapture(e.pointerId);drag={id:e.pointerId,x:e.clientX,mode:e.target.dataset.edge??'move',original:structuredClone(c),before:clone()};selected=l.id;selection=kind;clipId=kind==='clip'?c.id:null;};
+  bar.onpointermove=e=>{if(!drag||e.pointerId!==drag.id)return;const d=(e.clientX-drag.x)/rail.clientWidth*project.duration;if(Math.abs(e.clientX-drag.x)<3&&!drag.moved)return;drag.moved=true;const original=drag.original,base=drag.mode==='end'?original.end:original.start;Object.assign(c,(kind==='object'?adjustObject:adjustClip)(original,drag.mode,snapTime(base+d,project.duration,project.fps),project.duration));position(bar,c.start,c.end);if(kind==='object'&&group){group.querySelectorAll('.effect-clip').forEach((el,i)=>position(el,c.effects[i].start,c.effects[i].end));group.querySelectorAll('.key').forEach((el,i)=>el.style.left=100*c.keys[i].t/project.duration+'%');}preview();};
+  bar.onpointerup=e=>{if(!drag||drag.id!==e.pointerId)return;e.stopPropagation();if(drag.moved){try{validateProject(project);record(drag.before);}catch(err){project=drag.before;msg(err.message);}}drag=null;draw();};
   bar.onpointercancel=()=>{if(drag){Object.assign(c,drag.original);drag=null;draw();}};
-  bar.onclick=e=>{e.stopPropagation();if(e.detail===0)select(l.id,'clip',c.id);};
+  bar.onclick=e=>{e.stopPropagation();if(e.detail===0)select(l.id,kind,kind==='clip'?c.id:null);};
 }
 function bindKey(dot,rail,l,k){
   let drag=null;
@@ -120,7 +148,7 @@ function timeline(){
   const ruler=row('SECONDS','ruler');for(let i=0;i<=4;i++){const tick=element('span','tick',(project.duration*i/4).toFixed(2));tick.style.left=i*25+'%';ruler.rail.append(tick);}ruler.rail.onclick=e=>seek(at(e,ruler.rail));tracks.append(ruler.r);
   for(const l of project.layers){
     const group=element('div','object-group');const a=row('','object-track');a.title.append(button(collapsed.has(l.id)?'▸':'▾',()=>{collapsed.has(l.id)?collapsed.delete(l.id):collapsed.add(l.id);draw();},'collapse'),button(l.name,()=>select(l.id),'object-label'));
-    const bar=button(l.name+' · ASCII object',()=>select(l.id),'object-bar');position(bar,l.start,l.end);if(l.id===selected&&selection==='object')bar.classList.add('selected');a.rail.append(bar);a.rail.onclick=e=>{if(e.target===a.rail)seek(at(e,a.rail));};a.rail.ondragover=e=>e.preventDefault();a.rail.ondrop=e=>{e.preventDefault();addEffect(e.dataTransfer.getData('text/plain'),l.id,at(e,a.rail));};group.append(a.r);
+    const bar=button(l.name+' · ASCII object',()=>select(l.id),'object-bar');position(bar,l.start,l.end);if(l.id===selected&&selection==='object')bar.classList.add('selected');for(const edge of ['start','end']){const h=element('span','trim '+edge);h.dataset.edge=edge;bar.append(h);}bindClip(bar,a.rail,l,l,'object',group);a.rail.append(bar);a.rail.onclick=e=>{if(e.target===a.rail)seek(at(e,a.rail));};a.rail.ondragover=e=>e.preventDefault();a.rail.ondrop=e=>{e.preventDefault();addEffect(e.dataTransfer.getData('text/plain'),l.id,at(e,a.rail));};group.append(a.r);
     if(!collapsed.has(l.id)){
       const krow=row('Transform','child-track');krow.rail.onclick=e=>{selected=l.id;selection='object';seek(at(e,krow.rail));};
       for(const k of l.keys){const dot=button('','', 'key');dot.onclick=null;dot.style.left=100*k.t/project.duration+'%';if(l.id===selected&&selection==='key'&&keyTime===k.t)dot.classList.add('selected');dot.title=k.t.toFixed(2)+'s';dot.setAttribute('aria-label','Keyframe at '+dot.title);bindKey(dot,krow.rail,l,k);krow.rail.append(dot);}group.append(krow.r);
@@ -142,5 +170,5 @@ for(const type of CLIP_TYPES){const b=button(names[type],()=>addEffect(type),'ef
 function download(name,data,type){const url=URL.createObjectURL(new Blob([data],{type})),a=element('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 $('save').onclick=()=>download('glyph-project.json',JSON.stringify(project,null,2),'application/json');$('load').onclick=()=>$('file').click();$('file').onchange=async()=>{try{const raw=JSON.parse(await $('file').files[0].text());validateProject(raw);const next=migrateProject(raw);validateProject(next);change(()=>{project=next;selected=next.layers[0].id;selection='object';time=0;});msg('Project loaded.');}catch(e){msg(e.message);}$('file').value='';};
 $('export').onclick=()=>{try{download('banner.sh',exportBash(project),'text/x-shellscript');msg('Exported banner.sh. Run: bash banner.sh');}catch(e){msg(e.message);}};
-document.addEventListener('keydown',e=>{if(e.defaultPrevented||e.isComposing||e.target.closest?.('input,textarea,select,[contenteditable]:not([contenteditable="false"])'))return;if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&(e.key==='Delete'||e.key==='Backspace')){e.preventDefault();if(!e.repeat)removeSelection();return;}if(!(e.ctrlKey||e.metaKey))return;if(e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?history(future,past):history(past,future);}});
+document.addEventListener('keydown',e=>{if(e.defaultPrevented||e.isComposing||e.target.closest?.('input,textarea,select,[contenteditable]:not([contenteditable="false"])'))return;if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&(e.key==='Delete'||e.key==='Backspace')){e.preventDefault();if(!e.repeat)removeSelection();return;}if(!(e.ctrlKey||e.metaKey)||e.altKey)return;const shortcut=e.key.toLowerCase();if(!e.shiftKey&&shortcut==='c'){e.preventDefault();if(!e.repeat)copySelection();return;}if(!e.shiftKey&&shortcut==='v'&&clipboard){e.preventDefault();if(!e.repeat)pasteSelection();return;}if(shortcut==='z'){e.preventDefault();e.shiftKey?history(future,past):history(past,future);}});
 draw();
