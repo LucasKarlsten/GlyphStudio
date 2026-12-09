@@ -14,6 +14,10 @@ npm run dev
 
 Open http://127.0.0.1:5173. For regression tests, run `npm test` (Bash required).
 
+## Icon library
+
+Choose from 16 original, editable ASCII glyphs. Replace art on the selected layer to keep its motion, or add a new animated layer. The default demo uses Spark; all icons use a 16-column by 9-row grid and work with the existing printable-ASCII Bash exporter.
+
 ## Architecture
 
 - `src/engine/`: pure character-grid rendering and project validation.

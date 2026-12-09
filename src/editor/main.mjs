@@ -1,3 +1,4 @@
+import { ICONS, iconText } from "../examples/default-icons.mjs";
 import { pose, render as renderFrame } from "../engine/render.mjs";
 import { exportBash } from "../exporters/bash.mjs";
 import { validateProject } from "../engine/project.mjs";
@@ -12,3 +13,13 @@ for(const id of ['name','effect','start','end','art'])$(id).onchange=()=>{let l=
 for(const id of ['width','height','duration','fps'])$(id).onchange=()=>{let a=$(id);project[id]=Math.max(+a.min,Math.min(+a.max,+a.value||+a.min));if(id!=='duration')project[id]=Math.round(project[id]);for(const l of project.layers){l.start=Math.min(l.start,project.duration);l.end=Math.min(l.end,project.duration);l.keys=l.keys.map(k=>({...k,t:Math.min(k.t,project.duration)}));l.keys=[...new Map(l.keys.map(k=>[k.t,k])).values()];}t=Math.min(t,project.duration);draw();};
 $('key').onclick=()=>{let l=layer();let k=key(+t.toFixed(3),+$('x').value,+$('y').value,Math.max(0,Math.min(1,+$('opacity').value)),$('color').value,$('ease').value);l.keys=l.keys.filter(v=>Math.abs(v.t-k.t)>.001);l.keys.push(k);l.keys.sort((a,b)=>a.t-b.t);draw();msg('Keyframe set.');};$('delkey').onclick=()=>{let l=layer();if(l.keys.length<2)return msg('Keep at least one keyframe.');let n=l.keys.filter(k=>Math.abs(k.t-t)>.002);if(n.length===l.keys.length)return msg('Select a keyframe first.');l.keys=n;draw();};$('add').onclick=()=>{project.layers.push({name:'Layer '+(project.layers.length+1),text:'YOUR TEXT',effect:'none',start:0,end:project.duration,keys:[key(0,0,0)]});selected=project.layers.length-1;draw();};$('remove').onclick=()=>{if(project.layers.length===1)return msg('Keep at least one layer.');project.layers.splice(selected,1);selected=Math.max(0,selected-1);draw();};
 function download(name,data,type){let url=URL.createObjectURL(new Blob([data],{type})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}$('save').onclick=()=>download('glyph-project.json',JSON.stringify(project,null,2),'application/json');$('load').onclick=()=>$('file').click(); $('file').onchange=async()=>{try{let p=JSON.parse(await $('file').files[0].text());validateProject(p);stop();project=p;selected=0;t=0;draw();msg('Project loaded.');}catch(e){msg(e.message);} $('file').value='';};$('export').onclick=()=>{if(project.layers.some(l=>/[^\x20-\x7e\n]/.test(l.text)))return msg('Bash export currently supports printable ASCII only.');download('banner.sh',exportBash(project),'text/x-shellscript');msg('Exported banner.sh. Run: bash banner.sh');};draw();
+
+// Asset selection is independent of animation settings.
+const iconChoice=$('icon-choice');
+for(const name of Object.keys(ICONS)){const option=document.createElement('option');option.value=name;option.textContent=name;iconChoice.append(option);}
+iconChoice.value='Spark';
+function showIcon(){ $('icon-preview').textContent=iconText(iconChoice.value); }
+iconChoice.onchange=showIcon;
+$('icon-replace').onclick=()=>{stop();layer().text=iconText(iconChoice.value);draw();msg('Art replaced; existing motion preserved.');};
+$('icon-add').onclick=()=>{if(project.layers.length>=50)return msg('Maximum 50 layers.');stop();const name=iconChoice.value;project.layers.push({name,text:iconText(name),effect:'assemble',start:0,end:Math.min(1.2,project.duration),keys:[key(0,Math.max(0,Math.floor((project.width-16)/2)),Math.max(0,Math.floor((project.height-9)/2)))]});selected=project.layers.length-1;t=0;draw();msg('Animated icon added.');};
+showIcon();
