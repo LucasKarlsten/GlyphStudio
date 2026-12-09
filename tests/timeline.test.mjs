@@ -1,0 +1,15 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createDemo } from '../src/examples/demo.mjs';
+import { createTimelineDemo } from '../src/examples/timeline-demo.mjs';
+import { migrateProject, adjustClip } from '../src/engine/timeline.mjs';
+import { validateProject } from '../src/engine/project.mjs';
+import { render } from '../src/engine/render.mjs';
+import { exportBash } from '../src/exporters/bash.mjs';
+test('migration preserves legacy frames at representative times',()=>{const old=createDemo();const p=migrateProject(old);validateProject(p);assert.equal(p.version,3);assert.equal(old.version,undefined);for(const t of [0,.5,1.2,1.8,2.4])assert.deepEqual(render(p,t),render(old,t));});
+test('migration is idempotent and detached',()=>{const p=createTimelineDemo();const q=migrateProject(p);assert.deepEqual(q,p);assert.notEqual(q.layers,p.layers);});
+test('independent effect timing and deterministic rendering',()=>{const p=createTimelineDemo();const before=render(p,2);p.layers[0].effects.pop();assert.deepEqual(render(p,2),before);const q=createTimelineDemo();assert.deepEqual(render(q,2.7),render(q,2.7));assert.ok([2.4,2.5,2.6,2.7,2.8].some(t=>JSON.stringify(render(q,t))!==JSON.stringify(render(p,t))));});
+test('object end hides object, fade-out persists',()=>{const p=createTimelineDemo();p.layers=[p.layers[0]];p.layers[0].effects=[{id:'fade',type:'fade-out',start:1,end:2,strength:1}];assert.ok(render(p,.5).flat().some(c=>c.ch!==' '));assert.ok(render(p,2.5).flat().every(c=>c.ch===' '));p.layers[0].effects=[];p.layers[0].end=1;assert.ok(render(p,1.1).flat().every(c=>c.ch===' '));});
+test('moving and trimming clips stay within project bounds',()=>{const c={id:'a',type:'wave',start:1,end:2,strength:1};assert.deepEqual(adjustClip(c,'move',9,4),{...c,start:3,end:4});assert.equal(adjustClip(c,'start',-1,4).start,0);assert.equal(adjustClip(c,'end',9,4).end,4);assert.equal(c.start,1);});
+test('invalid clips and duplicate object ids rejected',()=>{const p=createTimelineDemo();p.layers[0].effects[0].end=-1;assert.throws(()=>validateProject(p));const q=createTimelineDemo();q.layers[1].id=q.layers[0].id;assert.throws(()=>validateProject(q));});
+test('timeline export remains supported',()=>{assert.match(exportBash(createTimelineDemo()),/^#!\/usr\/bin\/env bash/);});

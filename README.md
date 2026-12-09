@@ -18,9 +18,11 @@ Open http://127.0.0.1:5173. For regression tests, run `npm test` (Bash required)
 
 Choose from 16 original, editable ASCII glyphs. Replace art on the selected layer to keep its motion, or add a new animated layer. The default demo uses Spark; all icons use a 16-column by 9-row grid and work with the existing printable-ASCII Bash exporter.
 
-## Motion controls
+## Timeline (v0.3 development)
 
-Each layer can combine two effects (including orbital assembly, glitch and gravity drop), with independent strength sliders and a shared start/end window. Old single-effect projects with valid timing remain supported. Drag timeline diamonds to move keyframes, snapped to the project FPS; collisions are rejected rather than overwriting another key. Color now interpolates between keyframes. Preview and Bash export share the same deterministic renderer.
+Objects own their artwork, visibility interval, transform keyframes and independent effect clips. Click an effect to add it at the playhead, or drag it onto an object track. Drag a clip to move it; drag its left/right edge to trim. Select a clip for its inspector or expand/collapse an object. Undo/redo stores up to 100 project snapshots. Save/export uses the same deterministic engine as preview.
+
+Effects are evaluated in stored order, with independent start/end/strength. Normal effects settle at their end; fade-in and fade-out affect visibility before/after their clips respectively. Object visibility is independent of effect timing. Up to 64 effects per object. Existing valid v0.2 projects are migrated on load; old effect windows become clips, and old objects remain visible from their original start until project end. The saved v3 format is not readable by v0.2.
 
 ## Architecture
 
