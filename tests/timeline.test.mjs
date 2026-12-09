@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createDemo } from '../src/examples/demo.mjs';
 import { createTimelineDemo } from '../src/examples/timeline-demo.mjs';
-import { migrateProject, adjustClip } from '../src/engine/timeline.mjs';
+import { migrateProject, adjustClip, adjustObject, pasteItem } from '../src/engine/timeline.mjs';
 import { validateProject } from '../src/engine/project.mjs';
 import { render } from '../src/engine/render.mjs';
 import { exportBash } from '../src/exporters/bash.mjs';
@@ -13,3 +13,9 @@ test('object end hides object, fade-out persists',()=>{const p=createTimelineDem
 test('moving and trimming clips stay within project bounds',()=>{const c={id:'a',type:'wave',start:1,end:2,strength:1};assert.deepEqual(adjustClip(c,'move',9,4),{...c,start:3,end:4});assert.equal(adjustClip(c,'start',-1,4).start,0);assert.equal(adjustClip(c,'end',9,4).end,4);assert.equal(c.start,1);});
 test('invalid clips and duplicate object ids rejected',()=>{const p=createTimelineDemo();p.layers[0].effects[0].end=-1;assert.throws(()=>validateProject(p));const q=createTimelineDemo();q.layers[1].id=q.layers[0].id;assert.throws(()=>validateProject(q));});
 test('timeline export remains supported',()=>{assert.match(exportBash(createTimelineDemo()),/^#!\/usr\/bin\/env bash/);});
+
+test('object trim changes visibility without changing animation timing',()=>{const l=createTimelineDemo().layers[0];const q=adjustObject(l,'end',2,4);assert.equal(q.end,2);assert.deepEqual(q.effects,l.effects);assert.deepEqual(q.keys,l.keys);assert.equal(l.end,4);});
+test('object move translates child clips and keys together within project bounds',()=>{const l={id:'a',start:1,end:3,keys:[{t:1},{t:2}],effects:[{id:'fx',start:1.2,end:2.2}]};const q=adjustObject(l,'move',2,4);assert.equal(q.start,2);assert.equal(q.end,4);assert.deepEqual(q.keys.map(k=>k.t),[2,3]);assert.equal(q.effects[0].start,2.2);assert.equal(l.start,1);});
+test('object paste deep copies animation and regenerates ids',()=>{const l=createTimelineDemo().layers[0];let i=0;const q=pasteItem({kind:'object',value:l},0,4,()=>String(++i));assert.notEqual(q.id,l.id);assert.notEqual(q.effects[0].id,l.effects[0].id);assert.deepEqual(q.keys,l.keys);q.keys[0].x=999;assert.notEqual(l.keys[0].x,999);});
+test('effect paste preserves duration and strength at playhead',()=>{const c={id:'fx',type:'wave',start:0,end:1,strength:.5};const q=pasteItem({kind:'clip',value:c},3.5,4,()=> 'new');assert.deepEqual(q,{...c,id:'new',start:3,end:4});});
+test('keyframe paste preserves properties at new time',()=>{const k={t:0,x:2,y:3,opacity:1,color:'#ffffff',ease:'linear'};assert.deepEqual(pasteItem({kind:'key',value:k},2,4,()=> 'unused'),{...k,t:2});});
