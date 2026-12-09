@@ -1,8 +1,9 @@
+import { blankCell } from './raster.mjs';
 // Bounds cover non-space characters, not padding in the ASCII source.
 export function artBounds(text) {
   let left=Infinity,top=Infinity,right=-1,bottom=-1;
   text.split('\n').forEach((row,y)=>Array.from(row).forEach((ch,x)=>{
-    if(ch===' ')return;
+    if(blankCell(ch))return;
     left=Math.min(left,x);top=Math.min(top,y);right=Math.max(right,x);bottom=Math.max(bottom,y);
   }));
   return right<0?null:{left,top,right,bottom,width:right-left+1,height:bottom-top+1};
