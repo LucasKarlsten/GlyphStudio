@@ -24,6 +24,13 @@ Objects own their artwork, visibility interval, transform keyframes and independ
 
 Effects are evaluated in stored order, with independent start/end/strength. Normal effects settle at their end; fade-in and fade-out affect visibility before/after their clips respectively. Object visibility is independent of effect timing. Up to 64 effects per object. Existing valid v0.2 projects are migrated on load; old effect windows become clips, and old objects remain visible from their original start until project end. The saved v3 format is not readable by v0.2.
 
+## Keyboard shortcuts
+
+- Delete / Backspace: remove selected object, effect clip or keyframe. The final object and final keyframe of each object are protected.
+- Ctrl/Cmd+Z: undo; Ctrl/Cmd+Shift+Z: redo.
+
+Shortcuts do not intercept typing in form fields. On desktop, the timeline stays anchored and panels scroll independently.
+
 ## Architecture
 
 - `src/engine/`: pure character-grid rendering and project validation.
