@@ -1,28 +1,37 @@
 # Glyph Studio
 
-**Motion graphics for your terminal.**
+**Create motion, not frames.**
 
-Glyph Studio is an animation-first editor for short ASCII terminal animations: CLI startup banners, logos, and playful command-line experiences. The goal is to create motion with layers, keyframes and procedural effects rather than draw every frame manually.
+An animation-first editor for short terminal animations. Import ASCII art, animate layers with keyframes and procedural effects, and export standalone Bash playback.
 
-## Try the prototype
+## Run locally
 
-Clone this repository and open `index.html` in a modern browser. No build step or installation is required.
+Requires Python 3 for the local web server and Node.js 20+ for tests. No npm dependencies or build step.
 
-1. Play the included demo or paste ASCII art into a layer.
-2. Edit layer effects, position, color and opacity keyframes.
-3. Scrub the timeline to preview the animation.
-4. Save the editable project as JSON or export `banner.sh`.
-5. Inspect the exported script, then run `bash banner.sh` in an interactive terminal.
+```sh
+npm run dev
+```
 
-The Bash exporter uses ANSI terminal colors, Bash, tput and sleep. It skips non-interactive terminals, CI and terminals that are too small. Export currently supports printable ASCII only.
+Open http://127.0.0.1:5173. For regression tests, run `npm test` (Bash required).
 
-## Direction
+## Icon library
 
-- Animation-first workflow: layers, keyframes, easing and procedural effects.
-- Deterministic character-grid rendering for preview and export.
-- Portable, standalone terminal playback without requiring the editor.
-- A small, testable engine separated from the user interface over time.
+Choose from 16 original, editable ASCII glyphs. Replace art on the selected layer to keep its motion, or add a new animated layer. The default demo uses Spark; all icons use a 16-column by 9-row grid and work with the existing printable-ASCII Bash exporter.
+
+## Motion controls
+
+Each layer can combine two effects (including orbital assembly, glitch and gravity drop), with independent strength sliders and a shared start/end window. Old single-effect projects with valid timing remain supported. Drag timeline diamonds to move keyframes, snapped to the project FPS; collisions are rejected rather than overwriting another key. Color now interpolates between keyframes. Preview and Bash export share the same deterministic renderer.
+
+## Architecture
+
+- `src/engine/`: pure character-grid rendering and project validation.
+- `src/editor/`: browser UI and playback controls.
+- `src/exporters/`: standalone Bash generation.
+- `src/examples/`: sample project.
+- `tests/`: deterministic engine and export checks.
+
+The preview and exporter use the same renderer. The editor uses native JavaScript modules for now, avoiding a framework migration while the engine is being established. A TypeScript or React migration can be evaluated when the UI and project model stabilize.
 
 ## Status
 
-Early v0.1 prototype. The initial single-file editor is intentionally simple. Browser compatibility, real-terminal rendering, export robustness and automated tests need further validation. No formal release or license has been selected yet.
+Early development. Export supports printable ASCII only; actual terminal playback, browser integration, and resize behavior need further validation. No formal release or license selected yet.
