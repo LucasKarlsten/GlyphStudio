@@ -32,6 +32,10 @@ Drag the green playhead handle or scrub the time ruler to seek through frames. L
 
 The asset library includes 16 original vector shapes rendered as Braille, half-blocks or raster ASCII at 8–32 columns, with adjustable stroke thickness. Classic ASCII assets remain available. Preview zoom changes display size only. Generated art is stored as text, so existing timeline editing and save/load work without a schema migration. Bash export accepts printable ASCII plus Braille and the three half-block characters; Unicode playback requires a UTF-8 locale and a compatible single-cell terminal font. Effects currently operate on whole glyphs, not individual dots. Arbitrary SVG/PNG import is not implemented.
 
+## Terminal playback
+
+Choose Left, Center or Right in the export toolbar. The generated script calculates the padding from the terminal width at runtime. Run `bash banner.sh` or `zsh banner.sh` (Zsh invocation delegates to Bash before accessing arrays). Override the alignment at runtime with `bash banner.sh center`, `left` or `right`. Bash remains required. Alignment is horizontal and applies to the whole project canvas; playback leaves the final frame in the terminal. Terminal resize during playback is not supported.
+
 ## Canvas and coordinates
 
 Columns and rows define the exported character grid. Drag visible artwork directly in the terminal preview; the selected object is outlined, and its base position snaps to whole cells. Static objects move their sole keyframe; animated objects receive a position keyframe at the playhead. Inspector X/Y are relative to the center of the visible artwork: positive X is right, positive Y is down. Canvas resizing preserves relative coordinates, with half-cell ties rounded toward the upper left. Existing JSON stores absolute positions for compatibility. Oversized or out-of-bounds objects produce warnings; effects may travel beyond the canvas and are clipped by the renderer. Preview dragging clamps the base artwork where possible. Undo/redo includes object movement.
