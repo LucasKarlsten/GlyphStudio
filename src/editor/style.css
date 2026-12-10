@@ -26,3 +26,6 @@
 #canvas-surface{position:relative;flex:none;margin:12px;outline:1px dashed #647883;cursor:grab;touch-action:none;user-select:none}#canvas-surface.dragging{cursor:grabbing}#preview{margin:0;font:14px/1.22 monospace;white-space:pre;overflow:hidden;font-variant-ligatures:none}#selection-outline{position:absolute;border:1px solid #8ce4bc;background:#8ce4bc08;pointer-events:none;box-sizing:border-box}#selection-outline.clipped{border-color:#e5b46c}#canvas-warning{font-size:11px;color:#e5b46c;margin:4px 0;min-height:1em}.terminal{align-items:safe center;justify-content:safe center}#canvas-surface:focus-visible{outline:2px solid #8ce4bc}
 
 #glyph-resolution,#glyph-stroke{width:100%;accent-color:#8ce4bc}#glyph-size{float:right}#preview-zoom{width:auto;padding:3px;font-size:11px}#icon-preview{max-height:230px;line-height:1.22;letter-spacing:0;font-variant-ligatures:none}#preview{font-variant-ligatures:none;letter-spacing:0}
+
+/* Center the artwork as a monospace block, preserving its whitespace. */
+#icon-preview{display:flex;flex-direction:column;align-items:center;justify-content:center;justify-content:safe center;text-align:center;min-height:136px;user-select:none;}

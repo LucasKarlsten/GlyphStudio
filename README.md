@@ -6,7 +6,7 @@ An animation-first editor for short terminal animations. Import ASCII art, anima
 
 ## Run locally
 
-Requires Python 3 for the local web server and Node.js 20+ for tests. No npm dependencies or build step.
+Requires Node.js 20+ for the local server and tests. No npm dependencies or build step.
 
 ```sh
 npm run dev
@@ -31,6 +31,10 @@ Drag the green playhead handle or scrub the time ruler to seek through frames. L
 ## High-resolution glyphs (v0.4 experiment)
 
 The asset library includes 16 original vector shapes rendered as Braille, half-blocks or raster ASCII at 8–32 columns, with adjustable stroke thickness. Classic ASCII assets remain available. Preview zoom changes display size only. Generated art is stored as text, so existing timeline editing and save/load work without a schema migration. Bash export accepts printable ASCII plus Braille and the three half-block characters; Unicode playback requires a UTF-8 locale and a compatible single-cell terminal font. Effects currently operate on whole glyphs, not individual dots. Arbitrary SVG/PNG import is not implemented.
+
+## Local export
+
+Run npm run dev inside WSL from a repository stored on the Linux filesystem. Export locally generates the script on the server in the ignored exports/ directory, with unique filenames (banner.sh, banner-1.sh, etc.). Download script still uses normal browser downloads. The local server binds only to 127.0.0.1:5173, accepts same-origin JSON project data, and generates scripts itself; it never executes exports. Run bash exports/banner.sh to preview. Static hosting does not support local export.
 
 ## Terminal playback
 
