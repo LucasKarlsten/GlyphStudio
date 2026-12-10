@@ -38,3 +38,26 @@ export function recenterKeys(layer,oldWidth,oldHeight,width,height) {
   const a=centerOrigin(layer.text,oldWidth,oldHeight),b=centerOrigin(layer.text,width,height);
   return layer.keys.map(k=>({...k,x:k.x+b.x-a.x,y:k.y+b.y-a.y}));
 }
+
+ // Resample visible character cells; always use the original art for each drag update.
+export function resizeArt(text,width,height){
+ const b=artBounds(text);
+ if(!b||!Number.isInteger(width)||!Number.isInteger(height)||width<1||width>100||height<1||height>35)throw Error('Invalid resize');
+ const lines=text.split('\n').map(r=>Array.from(r));
+ return Array.from({length:height},(_,y)=>Array.from({length:width},(_,x)=>lines[b.top+Math.min(b.height-1,Math.floor((y+.5)*b.height/height))]?.[b.left+Math.min(b.width-1,Math.floor((x+.5)*b.width/width))]??' ').join('')).join('\n');
+}
+export function resizeFromCorner(text,corner,dx,dy){
+ const b=artBounds(text);if(!b||!['nw','ne','sw','se'].includes(corner))throw Error('Invalid resize corner');
+ const west=corner.includes('w'),north=corner.includes('n');
+ const sx=(west?-dx:dx)/b.width,sy=(north?-dy:dy)/b.height;
+ const scale=Math.max(Math.max(1/b.width,1/b.height),Math.min(100/b.width,35/b.height,1+(Math.abs(sx)>=Math.abs(sy)?sx:sy)));
+ const width=Math.max(1,Math.min(100,Math.round(b.width*scale))),height=Math.max(1,Math.min(35,Math.round(b.height*scale)));
+ const art=resizeArt(text,width,height);
+ if(!artBounds(art))return {text,dx:0,dy:0};
+ return {text:art,dx:b.left+(west?b.width-width:0),dy:b.top+(north?b.height-height:0)};
+}
+export function moveLayer(layers,id,direction){
+ const i=layers.findIndex(l=>l.id===id),j=i+direction;
+ if(i<0||![-1,1].includes(direction)||j<0||j>=layers.length)return false;
+ [layers[i],layers[j]]=[layers[j],layers[i]];return true;
+}
