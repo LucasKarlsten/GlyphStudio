@@ -31,3 +31,5 @@
 #icon-preview{display:flex;flex-direction:column;align-items:center;justify-content:center;justify-content:safe center;text-align:center;min-height:136px;user-select:none;}
 
 .asset-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;align-items:stretch}.asset-actions button{width:100%;min-width:0;padding:6px 3px;min-height:44px;font-size:11px;white-space:normal;line-height:1.2}.asset-actions button:disabled{opacity:.35}#icon-preview{overflow:auto;align-items:safe center}#text-settings[hidden],#icon-settings[hidden],#stroke-settings[hidden]{display:none}
+
+#font-sample{font-size:18px;line-height:1.4;padding:6px 8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#a6c4bc;background:#10191f;border-radius:4px;margin:5px 0}
