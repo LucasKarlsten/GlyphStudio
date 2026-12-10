@@ -33,3 +33,7 @@
 .asset-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;align-items:stretch}.asset-actions button{width:100%;min-width:0;padding:6px 3px;min-height:44px;font-size:11px;white-space:normal;line-height:1.2}.asset-actions button:disabled{opacity:.35}#icon-preview{overflow:auto;align-items:safe center}#text-settings[hidden],#icon-settings[hidden],#stroke-settings[hidden]{display:none}
 
 #font-sample{font-size:18px;line-height:1.4;padding:6px 8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#a6c4bc;background:#10191f;border-radius:4px;margin:5px 0}
+
+.resize-handle{position:absolute;width:10px;height:10px;background:#8ce4bc;border:1px solid #142b24;border-radius:2px;pointer-events:auto;touch-action:none;z-index:2}
+.resize-handle.nw{left:-5px;top:-5px;cursor:nwse-resize}.resize-handle.ne{right:-5px;top:-5px;cursor:nesw-resize}.resize-handle.sw{left:-5px;bottom:-5px;cursor:nesw-resize}.resize-handle.se{right:-5px;bottom:-5px;cursor:nwse-resize}
+.object-label{flex:1;min-width:0}.track-label .layer-order{flex:none;padding:2px 3px;color:#8ce4bc}.track-label .layer-order:disabled{opacity:.25}
