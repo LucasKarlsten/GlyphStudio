@@ -1,6 +1,6 @@
 import { textArt, TEXT_FONTS } from './text-art.mjs';
 import { HIRES_ICONS, rasterIcon } from '../examples/hires-icons.mjs';
-import { artBounds, fitsCanvas, boundPosition, positionFits, centerOrigin, toCentered, fromCentered, recenterKeys } from '../engine/geometry.mjs';
+import { artBounds, fitsCanvas, boundPosition, positionFits, centerOrigin, toCentered, fromCentered, recenterKeys, resizeFromCorner, moveLayer } from '../engine/geometry.mjs';
 import { ICONS, iconText } from '../examples/default-icons.mjs';
 import { pose, render } from '../engine/render.mjs';
 import { validateProject } from '../engine/project.mjs';
@@ -58,6 +58,12 @@ function bindStage(){
   surface.onpointerdown=e=>{
     if(e.button!==0||stageDrag)return;
     const point=stagePoint(e),x=Math.floor(point.x),y=Math.floor(point.y);
+    const corner=e.target.dataset.resize;
+    if(corner&&object()){
+      e.preventDefault();stop();const l=object();selection='object';clipId=null;keyTime=null;
+      stageDrag={pointer:e.pointerId,point,before:clone(),keys:structuredClone(l.keys),layerId:l.id,corner,text:l.text,moved:false};
+      surface.setPointerCapture(e.pointerId);surface.focus({preventScroll:true});return;
+    }
     let id=hitMap[y]?.[x],l=object();
     // Clicking an empty cell inside the selected object's base bounds also permits moving sparse art.
     if(!id&&l&&!l.hidden&&time>=l.start&&time<=l.end){
@@ -76,6 +82,7 @@ function bindStage(){
     const dx=Math.round(p.x-d.point.x),dy=Math.round(p.y-d.point.y);
     if(!d.moved&&dx===0&&dy===0)return;
     d.moved=true;
+    if(d.corner){const next=resizeFromCorner(d.text,d.corner,dx,dy);l.text=next.text;l.keys=d.keys.map(k=>({...k,x:k.x+next.dx,y:k.y+next.dy}));preview();inspect();return;}
     const pos=boundPosition(l.text,d.pose.x+dx,d.pose.y+dy,project.width,project.height);
     if(d.keys.length===1){l.keys=[{...d.keys[0],...pos}];}
     else{
@@ -93,7 +100,7 @@ function bindStage(){
   surface.onpointerup=e=>{
     if(!stageDrag||stageDrag.pointer!==e.pointerId)return;
     const d=stageDrag;stageDrag=null;surface.classList.remove('dragging');
-    if(d.moved){try{validateProject(project);record(d.before);msg(object().keys.length===1?'Object moved.':'Position keyframe set at '+time.toFixed(3)+'s.');}catch(err){project=d.before;msg(err.message);}}
+    if(d.moved){try{validateProject(project);record(d.before);msg(d.corner?'Object resized.':object().keys.length===1?'Object moved.':'Position keyframe set at '+time.toFixed(3)+'s.');}catch(err){project=d.before;msg(err.message);}}
     draw();
   };
 }
@@ -228,8 +235,9 @@ function bindScrub(rail){
 function timeline(){
   const tracks=$('tracks'),scroll=tracks.scrollTop;tracks.replaceChildren();
   const ruler=row('SECONDS','ruler');for(let i=0;i<=4;i++){const tick=element('span','tick',(project.duration*i/4).toFixed(2));tick.style.left=i*25+'%';ruler.rail.append(tick);}const handle=element('div','playhead playhead-handle');handle.id='playhead-handle';handle.tabIndex=0;handle.setAttribute('role','slider');handle.setAttribute('aria-label','Timeline playhead');handle.setAttribute('aria-valuemin','0');handle.setAttribute('aria-valuemax',String(project.duration));handle.title='Drag to scrub · Left/Right to step frames';ruler.rail.append(handle);bindScrub(ruler.rail);tracks.append(ruler.r);
-  for(const l of project.layers){
+  for(const l of [...project.layers].reverse()){
     const group=element('div','object-group');const a=row('','object-track');a.title.append(button(collapsed.has(l.id)?'▸':'▾',()=>{collapsed.has(l.id)?collapsed.delete(l.id):collapsed.add(l.id);draw();},'collapse'),button(l.name,()=>select(l.id),'object-label'));
+    for(const [dir,arrow,label] of [[1,'↑','Bring forward'],[-1,'↓','Send backward']]){const order=button(arrow,()=>change(()=>{moveLayer(project.layers,l.id,dir);selected=l.id;selection='object';}),'layer-order');order.title=label;order.setAttribute('aria-label',label+' '+l.name);const index=project.layers.indexOf(l);order.disabled=index+dir<0||index+dir>=project.layers.length;a.title.append(order);}
     const bar=button(l.name+' · ASCII object',()=>select(l.id),'object-bar');position(bar,l.start,l.end);if(l.id===selected&&selection==='object')bar.classList.add('selected');for(const edge of ['start','end']){const h=element('span','trim '+edge);h.dataset.edge=edge;bar.append(h);}bindClip(bar,a.rail,l,l,'object',group);a.rail.append(bar);a.rail.onclick=e=>{if(e.target===a.rail)seek(at(e,a.rail));};a.rail.ondragover=e=>e.preventDefault();a.rail.ondrop=e=>{e.preventDefault();addEffect(e.dataTransfer.getData('text/plain'),l.id,at(e,a.rail));};group.append(a.r);
     if(!collapsed.has(l.id)){
       const krow=row('Transform','child-track');krow.rail.onclick=e=>{selected=l.id;selection='object';seek(at(e,krow.rail));};
