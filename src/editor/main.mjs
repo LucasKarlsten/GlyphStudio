@@ -1,3 +1,4 @@
+import { HIRES_ICONS, rasterIcon } from '../examples/hires-icons.mjs';
 import { artBounds, fitsCanvas, boundPosition, positionFits, centerOrigin, toCentered, fromCentered, recenterKeys } from '../engine/geometry.mjs';
 import { ICONS, iconText } from '../examples/default-icons.mjs';
 import { pose, render } from '../engine/render.mjs';
@@ -243,13 +244,40 @@ $('seek').oninput=e=>seek(Number(e.target.value));$('reset').onclick=()=>seek(0)
 $('play').onclick=()=>{if(playing){stop();return;}if(time>=project.duration)time=0;playing=true;origin=performance.now()-time*1000;$('play').textContent='Ⅱ Pause';function tick(n){if(!playing)return;time=(n-origin)/1000;if(time>=project.duration){if($('loop').checked){time=0;origin=n;}else{time=project.duration;stop();}}preview();if(playing)raf=requestAnimationFrame(tick);else inspect();}raf=requestAnimationFrame(tick);};
 for(const id of ['width','height','duration','fps'])$(id).onchange=()=>change(()=>{const e=$(id),oldWidth=project.width,oldHeight=project.height;project[id]=clamp(Number(e.value),Number(e.min),Number(e.max));if(id!=='duration')project[id]=Math.round(project[id]);for(const l of project.layers){if(id==='width'||id==='height')l.keys=recenterKeys(l,oldWidth,oldHeight,project.width,project.height);l.start=Math.min(l.start,project.duration);l.end=Math.min(l.end,project.duration);l.effects=l.effects.map(c=>({...c,end:Math.min(c.end,project.duration)})).filter(c=>c.start<c.end);l.keys=[...new Map(l.keys.map(k=>[Math.min(k.t,project.duration),{...k,t:Math.min(k.t,project.duration)}])).values()];}});
 function addObject(name,text){change(()=>{if(project.layers.length>=50)throw Error('Object limit reached');const id=uid(),pos=centerOrigin(text,project.width,project.height);project.layers.push({id,name,text,start:0,end:project.duration,keys:[key(0,pos.x,pos.y)],effects:[]});selected=id;selection='object';});}
-for(const name of Object.keys(ICONS)){const o=element('option','',name);o.value=name;$('icon-choice').append(o);}
-$('icon-choice').value='Spark';const showIcon=()=>$('icon-preview').textContent=iconText($('icon-choice').value);$('icon-choice').onchange=showIcon;showIcon();
-$('icon-add').onclick=()=>addObject($('icon-choice').value,iconText($('icon-choice').value));$('icon-replace').onclick=()=>{if(object())change(()=>object().text=iconText($('icon-choice').value));};$('add').onclick=()=>addObject('Text','YOUR TEXT');
+let assetGeneration=0,assetText=null;
+async function showIcon(){
+  const generation=++assetGeneration,mode=$('glyph-mode').value;
+  const name=$('icon-choice').value,cols=Number($('glyph-resolution').value);
+  $('glyph-resolution').disabled=mode==='classic';$('glyph-stroke').disabled=mode==='classic';
+  $('glyph-size').textContent=mode==='classic'?'16 × 9':cols+' × '+Math.ceil(cols/2);
+  assetText=null;$('icon-add').disabled=true;$('icon-replace').disabled=true;
+  try{
+    const art=mode==='classic'?iconText(name):await rasterIcon(name,cols,mode,Number($('glyph-stroke').value));
+    if(generation!==assetGeneration)return;
+    assetText=art;$('icon-preview').textContent=art;$('icon-add').disabled=false;$('icon-replace').disabled=!object();
+  }catch(e){if(generation===assetGeneration)msg(e.message);}
+}
+function populateIcons(){
+  const choice=$('icon-choice'),previous=choice.value||'Spark';choice.replaceChildren();
+  const names=$('glyph-mode').value==='classic'?Object.keys(ICONS):Object.keys(HIRES_ICONS);
+  for(const name of names){const o=element('option','',name);o.value=name;choice.append(o);}
+  choice.value=names.includes(previous)?previous:names[0];showIcon();
+}
+$('glyph-mode').onchange=populateIcons;$('icon-choice').onchange=showIcon;
+$('glyph-resolution').oninput=showIcon;$('glyph-stroke').oninput=showIcon;
+$('preview-zoom').onchange=()=>{$('preview').style.fontSize=$('preview-zoom').value+'px';preview();};
+$('icon-add').onclick=()=>{if(assetText!==null)addObject($('icon-choice').value,assetText);};
+$('icon-replace').onclick=()=>{if(object()&&assetText!==null)change(()=>{
+  const l=object(),old=centerOrigin(l.text,project.width,project.height);
+  l.text=assetText;const next=centerOrigin(l.text,project.width,project.height);
+  l.keys=l.keys.map(k=>({...k,x:k.x+next.x-old.x,y:k.y+next.y-old.y}));
+});};
+$('add').onclick=()=>addObject('Text','YOUR TEXT');
+populateIcons();
 for(const type of CLIP_TYPES){const b=button(names[type],()=>addEffect(type),'effect-preset');b.style.borderLeftColor=colors[type];b.draggable=true;b.ondragstart=e=>e.dataTransfer.setData('text/plain',type);$('effects').append(b);}
 function download(name,data,type){const url=URL.createObjectURL(new Blob([data],{type})),a=element('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 $('save').onclick=()=>download('glyph-project.json',JSON.stringify(project,null,2),'application/json');$('load').onclick=()=>$('file').click();$('file').onchange=async()=>{try{const raw=JSON.parse(await $('file').files[0].text());validateProject(raw);const next=migrateProject(raw);validateProject(next);change(()=>{project=next;selected=null;selection='none';clipId=null;keyTime=null;time=0;});msg('Project loaded.');}catch(e){msg(e.message);}$('file').value='';};
-$('export').onclick=()=>{try{download('banner.sh',exportBash(project),'text/x-shellscript');msg('Exported banner.sh. Run: bash banner.sh');}catch(e){msg(e.message);}};
+$('export').onclick=()=>{try{download('banner.sh',exportBash(project,$('export-alignment').value),'text/x-shellscript');msg('Exported banner.sh. Run: bash banner.sh or zsh banner.sh');}catch(e){msg(e.message);}};
 document.addEventListener('pointerdown',e=>{if(e.button!==0||stageDrag)return;const target=e.target;if(target.closest('#canvas-surface,.rail,button,input,textarea,select,label,[contenteditable],#inspector'))return;if(target.closest('.stage,.timeline,main,aside,header')||target===document.body)deselect();});
 document.addEventListener('keydown',e=>{if(stageDrag)return;if(e.defaultPrevented||e.isComposing)return;if(e.key==='Escape'){deselect();return;}if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.shiftKey&&(e.key==='ArrowLeft'||e.key==='ArrowRight')&&(e.target.id==='seek'||!e.target.closest?.('input,textarea,select,[contenteditable]:not([contenteditable="false"])'))){e.preventDefault();seek(stepFrame(time,e.key==='ArrowRight'?1:-1,project.duration,project.fps));return;}if(e.target.closest?.('input,textarea,select,[contenteditable]:not([contenteditable="false"])'))return;if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&(e.key==='Delete'||e.key==='Backspace')){if(!object())return;e.preventDefault();if(!e.repeat)removeSelection();return;}if(!(e.ctrlKey||e.metaKey)||e.altKey)return;const shortcut=e.key.toLowerCase();if(!e.shiftKey&&shortcut==='c'){if(!object())return;e.preventDefault();if(!e.repeat)copySelection();return;}if(!e.shiftKey&&shortcut==='v'&&clipboard){e.preventDefault();if(!e.repeat)pasteSelection();return;}if(shortcut==='z'){e.preventDefault();e.shiftKey?history(future,past):history(past,future);}});
 bindStage();draw();

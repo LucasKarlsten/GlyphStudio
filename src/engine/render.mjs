@@ -1,3 +1,4 @@
+import { blankCell } from './raster.mjs';
 import { applyEffect, hash } from './effects.mjs';
 import { activeEffects, clipProgress } from './timeline.mjs';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -25,7 +26,7 @@ export function render(p,t,hitMap=null) {
       const chars=Array.from(lines[y]);
       for(let x=0;x<chars.length;x++) {
         const ch=chars[x];
-        if(ch===' '||hash(x,y)>=s.opacity)continue;
+        if(blankCell(ch)||hash(x,y)>=s.opacity)continue;
         let cell={ch,dx:0,dy:0,visible:true};
         for(const c of clips) {
           const q=clipProgress(c,t);
