@@ -1,6 +1,6 @@
 import { textArt, TEXT_FONTS } from './text-art.mjs';
 import { HIRES_ICONS, rasterIcon } from '../examples/hires-icons.mjs';
-import { artBounds, fitsCanvas, boundPosition, positionFits, centerOrigin, toCentered, fromCentered, recenterKeys, resizeFromCorner, moveLayer } from '../engine/geometry.mjs';
+import { artBounds, fitsCanvas, boundPosition, positionFits, centerOrigin, toCentered, fromCentered, recenterKeys, resizeFromCorner, resizeMode, moveLayer } from '../engine/geometry.mjs';
 import { ICONS, iconText } from '../examples/default-icons.mjs';
 import { pose, render } from '../engine/render.mjs';
 import { validateProject } from '../engine/project.mjs';
@@ -48,6 +48,7 @@ function updateSelectionOutline(){
   overlay.style.left=left/project.width*100+'%';overlay.style.top=top/project.height*100+'%';
   overlay.style.width=Math.max(0,right-left)/project.width*100+'%';overlay.style.height=Math.max(0,bottom-top)/project.height*100+'%';
   overlay.classList.toggle('clipped',!positionFits(l.text,p.x,p.y,project.width,project.height));
+  overlay.classList.toggle('resizable',!!resizeMode(l.text)&&positionFits(l.text,p.x,p.y,project.width,project.height));
 }
 function stagePoint(e){
   const r=$('preview').getBoundingClientRect();
@@ -59,9 +60,10 @@ function bindStage(){
     if(e.button!==0||stageDrag)return;
     const point=stagePoint(e),x=Math.floor(point.x),y=Math.floor(point.y);
     const corner=e.target.dataset.resize;
-    if(corner&&object()){
+    if(corner&&object()&&resizeMode(object().text)){
       e.preventDefault();stop();const l=object();selection='object';clipId=null;keyTime=null;
-      stageDrag={pointer:e.pointerId,point,before:clone(),keys:structuredClone(l.keys),layerId:l.id,corner,text:l.text,moved:false};
+      const b=artBounds(l.text),p=pose(l,time),x=Math.round(p.x)+b.left,y=Math.round(p.y)+b.top;
+      stageDrag={pointer:e.pointerId,point,before:clone(),keys:structuredClone(l.keys),layerId:l.id,corner,text:l.text,moved:false,maxWidth:corner.includes('w')?x+b.width:project.width-x,maxHeight:corner.includes('n')?y+b.height:project.height-y};
       surface.setPointerCapture(e.pointerId);surface.focus({preventScroll:true});return;
     }
     let id=hitMap[y]?.[x],l=object();
@@ -82,7 +84,7 @@ function bindStage(){
     const dx=Math.round(p.x-d.point.x),dy=Math.round(p.y-d.point.y);
     if(!d.moved&&dx===0&&dy===0)return;
     d.moved=true;
-    if(d.corner){const next=resizeFromCorner(d.text,d.corner,dx,dy);l.text=next.text;l.keys=d.keys.map(k=>({...k,x:k.x+next.dx,y:k.y+next.dy}));preview();inspect();return;}
+    if(d.corner){const next=resizeFromCorner(d.text,d.corner,dx,dy,d.maxWidth,d.maxHeight);l.text=next.text;l.keys=d.keys.map(k=>({...k,x:k.x+next.dx,y:k.y+next.dy}));preview();inspect();return;}
     const pos=boundPosition(l.text,d.pose.x+dx,d.pose.y+dy,project.width,project.height);
     if(d.keys.length===1){l.keys=[{...d.keys[0],...pos}];}
     else{
@@ -177,6 +179,7 @@ function inspect(){
   if(selection==='object'){
     field(p,'Name',l.name,v=>change(()=>l.name=v),{type:'text'});
     field(p,'ASCII text',l.text,v=>change(()=>l.text=v),{type:'textarea'});
+    if(!resizeMode(l.text))p.append(element('p','hint','Literal text and classic art are fixed-size terminal cells. Convert text to Braille or half-block art to resize.'));
     field(p,'Visible from (s)',l.start,v=>change(()=>l.start=clamp(v,0,l.end)),{min:0,max:project.duration,step:.01});
     field(p,'Visible until (s)',l.end,v=>change(()=>l.end=clamp(v,l.start,project.duration)),{min:0,max:project.duration,step:.01});
   }
