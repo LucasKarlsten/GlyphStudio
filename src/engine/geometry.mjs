@@ -1,4 +1,4 @@
-import { blankCell } from './raster.mjs';
+import { blankCell, rasterize } from './raster.mjs';
 // Bounds cover non-space characters, not padding in the ASCII source.
 export function artBounds(text) {
   let left=Infinity,top=Infinity,right=-1,bottom=-1;
@@ -39,22 +39,40 @@ export function recenterKeys(layer,oldWidth,oldHeight,width,height) {
   return layer.keys.map(k=>({...k,x:k.x+b.x-a.x,y:k.y+b.y-a.y}));
 }
 
- // Resample visible character cells; always use the original art for each drag update.
-export function resizeArt(text,width,height){
- const b=artBounds(text);
- if(!b||!Number.isInteger(width)||!Number.isInteger(height)||width<1||width>100||height<1||height>35)throw Error('Invalid resize');
- const lines=text.split('\n').map(r=>Array.from(r));
- return Array.from({length:height},(_,y)=>Array.from({length:width},(_,x)=>lines[b.top+Math.min(b.height-1,Math.floor((y+.5)*b.height/height))]?.[b.left+Math.min(b.width-1,Math.floor((x+.5)*b.width/width))]??' ').join('')).join('\n');
+// Only pixel-encoded artwork can be scaled without repeating literal text.
+export function resizeMode(text){
+ const chars=Array.from(text).filter(c=>!blankCell(c)&&c!=='\n');
+ if(!chars.length)return null;
+ if(chars.every(c=>c.codePointAt(0)>=0x2800&&c.codePointAt(0)<=0x28ff))return 'braille';
+ if(chars.every(c=>'▀▄█'.includes(c)))return 'block';
+ if(chars.every(c=>c==='#'))return 'ascii';
+ return null;
 }
-export function resizeFromCorner(text,corner,dx,dy){
- const b=artBounds(text);if(!b||!['nw','ne','sw','se'].includes(corner))throw Error('Invalid resize corner');
+export function resizeArt(text,width,height){
+ const b=artBounds(text),mode=resizeMode(text);
+ if(!b||!mode||!Number.isInteger(width)||!Number.isInteger(height)||width<1||width>100||height<1||height>35)throw Error('Only pixel artwork can be resized');
+ const [dx,dy]=mode==='braille'?[2,4]:mode==='block'?[1,2]:[1,1];
+ const lines=text.split('\n').map(r=>Array.from(r)),bits=[[1,8],[2,16],[4,32],[64,128]];
+ const pixel=(x,y)=>{
+  const c=lines[b.top+Math.floor(y/dy)]?.[b.left+Math.floor(x/dx)]??' ';
+  if(blankCell(c))return false;
+  if(mode==='braille')return !!((c.codePointAt(0)-0x2800)&bits[y%dy][x%dx]);
+  if(mode==='block')return !!(' ▀▄█'.indexOf(c)&(1<<(y%dy)));
+  return c==='#';
+ };
+ const mask=Array.from({length:height*dy},(_,y)=>Array.from({length:width*dx},(_,x)=>pixel(Math.floor((x+.5)*b.width/width),Math.floor((y+.5)*b.height/height))));
+ return rasterize(mask,mode);
+}
+export function resizeFromCorner(text,corner,dx,dy,maxWidth=100,maxHeight=35){
+ const b=artBounds(text);if(!b||!resizeMode(text)||!['nw','ne','sw','se'].includes(corner))return {text,dx:0,dy:0};
  const west=corner.includes('w'),north=corner.includes('n');
  const sx=(west?-dx:dx)/b.width,sy=(north?-dy:dy)/b.height;
- const scale=Math.max(Math.max(1/b.width,1/b.height),Math.min(100/b.width,35/b.height,1+(Math.abs(sx)>=Math.abs(sy)?sx:sy)));
+ const scale=Math.max(Math.max(1/b.width,1/b.height),Math.min(maxWidth/b.width,maxHeight/b.height,1+(Math.abs(sx)>=Math.abs(sy)?sx:sy)));
  const width=Math.max(1,Math.min(100,Math.round(b.width*scale))),height=Math.max(1,Math.min(35,Math.round(b.height*scale)));
- const art=resizeArt(text,width,height);
- if(!artBounds(art))return {text,dx:0,dy:0};
- return {text:art,dx:b.left+(west?b.width-width:0),dy:b.top+(north?b.height-height:0)};
+ if(width===b.width&&height===b.height)return {text,dx:0,dy:0};
+ const art=resizeArt(text,width,height),a=artBounds(art);
+ if(!a)return {text,dx:0,dy:0};
+ return {text:art,dx:west?b.right-a.right:b.left-a.left,dy:north?b.bottom-a.bottom:b.top-a.top};
 }
 export function moveLayer(layers,id,direction){
  const i=layers.findIndex(l=>l.id===id),j=i+direction;
