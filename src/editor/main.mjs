@@ -1,3 +1,4 @@
+import { textArt } from './text-art.mjs';
 import { HIRES_ICONS, rasterIcon } from '../examples/hires-icons.mjs';
 import { artBounds, fitsCanvas, boundPosition, positionFits, centerOrigin, toCentered, fromCentered, recenterKeys } from '../engine/geometry.mjs';
 import { ICONS, iconText } from '../examples/default-icons.mjs';
@@ -247,15 +248,16 @@ function addObject(name,text){change(()=>{if(project.layers.length>=50)throw Err
 let assetGeneration=0,assetText=null;
 async function showIcon(){
   const generation=++assetGeneration,mode=$('glyph-mode').value;
-  const name=$('icon-choice').value,cols=Number($('glyph-resolution').value);
+  const isText=$('asset-kind').value==='text',name=$('icon-choice').value,cols=Number($('glyph-resolution').value);
+  $('asset-font').disabled=mode==='classic';$('asset-weight').disabled=mode==='classic';
   $('glyph-resolution').disabled=mode==='classic';$('glyph-stroke').disabled=mode==='classic';
   $('glyph-size').textContent=mode==='classic'?'16 × 9':cols+' × '+Math.ceil(cols/2);
   assetText=null;$('icon-add').disabled=true;$('icon-replace').disabled=true;
   try{
-    const art=mode==='classic'?iconText(name):await rasterIcon(name,cols,mode,Number($('glyph-stroke').value));
+    const art=isText?textArt($('asset-text').value,mode,cols,$('asset-font').value,$('asset-weight').value):mode==='classic'?iconText(name):await rasterIcon(name,cols,mode,Number($('glyph-stroke').value));
     if(generation!==assetGeneration)return;
-    assetText=art;$('icon-preview').textContent=art;$('icon-add').disabled=false;$('icon-replace').disabled=!object();
-  }catch(e){if(generation===assetGeneration)msg(e.message);}
+    assetText=art;const lines=art.split('\n');$('glyph-size').textContent=Math.max(...lines.map(l=>l.length))+' × '+lines.length;$('icon-preview').textContent=art;$('icon-add').disabled=false;$('icon-replace').disabled=!object();
+  }catch(e){if(generation===assetGeneration){$('icon-preview').textContent='';msg(e.message);}}
 }
 function populateIcons(){
   const choice=$('icon-choice'),previous=choice.value||'Spark';choice.replaceChildren();
@@ -263,16 +265,18 @@ function populateIcons(){
   for(const name of names){const o=element('option','',name);o.value=name;choice.append(o);}
   choice.value=names.includes(previous)?previous:names[0];showIcon();
 }
+function switchAsset(){const t=$('asset-kind').value==='text';$('text-settings').hidden=!t;$('icon-settings').hidden=t;$('stroke-settings').hidden=t;$('glyph-resolution').max=t?100:32;$('glyph-resolution').value=t?48:16;$('icon-add').textContent=t?'Add art':'Add icon';showIcon();}
+$('asset-kind').onchange=switchAsset;for(const id of ['asset-text','asset-font','asset-weight'])$(id).oninput=showIcon;
 $('glyph-mode').onchange=populateIcons;$('icon-choice').onchange=showIcon;
 $('glyph-resolution').oninput=showIcon;$('glyph-stroke').oninput=showIcon;
 $('preview-zoom').onchange=()=>{$('preview').style.fontSize=$('preview-zoom').value+'px';preview();};
-$('icon-add').onclick=()=>{if(assetText!==null)addObject($('icon-choice').value,assetText);};
+$('icon-add').onclick=()=>{if(assetText!==null)addObject($('asset-kind').value==='text'?$('asset-text').value:$('icon-choice').value,assetText);};
 $('icon-replace').onclick=()=>{if(object()&&assetText!==null)change(()=>{
   const l=object(),old=centerOrigin(l.text,project.width,project.height);
   l.text=assetText;const next=centerOrigin(l.text,project.width,project.height);
   l.keys=l.keys.map(k=>({...k,x:k.x+next.x-old.x,y:k.y+next.y-old.y}));
 });};
-$('add').onclick=()=>addObject('Text','YOUR TEXT');
+$('add').onclick=()=>{if($('asset-kind').value!=='text'){$('asset-kind').value='text';switchAsset();}$('asset-text').focus();};
 populateIcons();
 for(const type of CLIP_TYPES){const b=button(names[type],()=>addEffect(type),'effect-preset');b.style.borderLeftColor=colors[type];b.draggable=true;b.ondragstart=e=>e.dataTransfer.setData('text/plain',type);$('effects').append(b);}
 function download(name,data,type){const url=URL.createObjectURL(new Blob([data],{type})),a=element('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
