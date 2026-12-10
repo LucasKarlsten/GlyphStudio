@@ -1,5 +1,9 @@
 import { rasterize } from '../engine/raster.mjs';
-export const TEXT_FONTS=Object.freeze({sans:'sans-serif',mono:'monospace',serif:'serif'});
+export const TEXT_FONTS=Object.freeze({sans:'Arial, sans-serif',mono:'"Courier New", monospace',serif:'"Times New Roman", serif',display:'Georgia, serif',condensed:'"Arial Narrow", Impact, sans-serif'});
+export function fontStyle(font,weight){
+ if(!Object.hasOwn(TEXT_FONTS,font)||!['normal','bold'].includes(weight))throw Error('Invalid font settings');
+ return weight+' 100px '+TEXT_FONTS[font];
+}
 export function textDimensions(w,h,cols){
  if(!Number.isFinite(w)||!Number.isFinite(h)||w<=0||h<=0||!Number.isInteger(cols)||cols<8||cols>100)throw Error('Invalid text dimensions');
  const rows=Math.max(1,Math.ceil(cols*h/w/2));
@@ -12,7 +16,7 @@ export function textArt(value,mode,cols=32,font='sans',weight='bold'){
  if(!['ascii','block','braille'].includes(mode)||!Object.hasOwn(TEXT_FONTS,font)||!['normal','bold'].includes(weight))throw Error('Invalid text settings');
  const [dx,dy]=mode==='braille'?[2,4]:mode==='block'?[1,2]:[1,1];
  const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d',{willReadFrequently:true});
- const style=weight+' 100px '+TEXT_FONTS[font];ctx.font=style;
+ const style=fontStyle(font,weight);ctx.font=style;
  const m=ctx.measureText(value),left=m.actualBoundingBoxLeft??0,right=m.actualBoundingBoxRight??m.width;
  const ascent=m.actualBoundingBoxAscent??80,descent=m.actualBoundingBoxDescent??20;
  const w=Math.max(1,left+right),h=Math.max(1,ascent+descent);
