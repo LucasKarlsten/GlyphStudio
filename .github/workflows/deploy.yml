@@ -1,0 +1,58 @@
+name: Glyph Studio production
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: glyph-studio-production
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+      - run: npm ci
+      - run: npm test
+      - run: npm run deploy:dry-run
+
+  deploy:
+    needs: validate
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+      - run: npm ci
+      - run: npm run build
+      - name: Deploy static assets
+        run: npm exec -- wrangler deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      - name: Smoke test public assets
+        run: |
+          set -euo pipefail
+          base=https://glyph.luccelito.com
+          curl --fail --silent --show-error --retry 8 --retry-all-errors --retry-delay 5 --max-time 20 "$base/" -o /tmp/glyph-index.html
+          grep -q 'GLYPH STUDIO' /tmp/glyph-index.html
+          for path in src/editor/main.mjs src/editor/style.css src/engine/render.mjs favicon.svg; do
+            curl --fail --silent --show-error --retry 5 --retry-all-errors --max-time 20 "$base/$path" -o /tmp/glyph-asset
+            test -s /tmp/glyph-asset
+          done
