@@ -25,6 +25,7 @@ export async function saveExport(project,alignment,directory=output){
 export function createServer(){
  return http.createServer(async(req,res)=>{
   if(!hosts.has(req.headers.host))return json(res,403,{error:'Invalid host'});
+  if(req.method==='GET'&&req.url==='/api/capabilities')return json(res,200,{localExport:true});
   if(req.method==='POST'&&req.url==='/api/export'){
    if(req.headers.origin!=='http://'+req.headers.host||req.headers['content-type']!=='application/json')return json(res,403,{error:'Invalid origin or content type'});
    try{
