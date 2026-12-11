@@ -3,3 +3,7 @@ dist/
 coverage/
 
 /exports/
+
+.wrangler/
+.dev.vars*
+.env*
