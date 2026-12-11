@@ -6,13 +6,17 @@ An animation-first editor for short terminal animations. Import ASCII art, anima
 
 ## Run locally
 
-Requires Node.js 20+ for the local server and tests. No npm dependencies or build step.
+Requires Node.js 20+ for the local server and tests. No npm dependencies or build step required for local development.
 
 ```sh
 npm run dev
 ```
 
 Open http://127.0.0.1:5173. For regression tests, run `npm test` (Bash required).
+
+## Static production build
+
+Run `npm run build` to generate an allowlisted `dist/` directory, then `npm run preview` and open http://127.0.0.1:4173. The static preview has no local export API. The browser only enables local export on the loopback development origin (port 5173) after a successful capability check. Normal downloads and project save/load work in both modes. Never deploy the repository root; publish only `dist/`. Cloudflare deployment is a separate onboarding step.
 
 ## Icon library
 
