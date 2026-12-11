@@ -32,7 +32,8 @@ function preview(){
   hitMap=Array.from({length:project.height},()=>Array(project.width).fill(null));
   const grid=render(project,time,hitMap),pre=$('preview');pre.replaceChildren();
   pre.style.width=project.width+'ch';pre.style.height=(project.height*1.22)+'em';
-  grid.forEach((row,i)=>{let run='',color='';const flush=()=>{if(run){const s=document.createElement('span');s.textContent=run;s.style.color=color;pre.append(s);run='';}};for(const c of row){if(c.color!==color){flush();color=c.color;}run+=c.ch;}flush();if(i<grid.length-1)pre.append('\n');});
+  const fragment=document.createDocumentFragment();
+  for(const row of grid){const line=document.createElement('span');line.className='terminal-row';for(const c of row){const cell=document.createElement('span');cell.className='terminal-cell';cell.textContent=c.ch;cell.style.color=c.color;line.append(cell);}fragment.append(line);}pre.append(fragment);
   updateSelectionOutline();
   $('seek').value=time;$('clock').textContent=time.toFixed(2)+' / '+project.duration.toFixed(2)+' s';
   document.querySelectorAll('.playhead').forEach(e=>e.style.left=100*time/project.duration+'%');
