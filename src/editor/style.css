@@ -44,3 +44,25 @@
 #preview{font-kerning:none;font-variant-ligatures:none;direction:ltr;unicode-bidi:isolate}
 #preview .terminal-row{display:flex;width:100%;height:1.22em;line-height:1.22;white-space:pre}
 #preview .terminal-cell{display:block;flex:0 0 1ch;width:1ch;min-width:0;height:1.22em;overflow:hidden;text-align:center;line-height:1.22;white-space:pre}
+
+.header-actions{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}
+.header-actions select{width:auto}
+#welcome,#onboarding-tour{color:#d4dce4;background:#182028;border:1px solid #405769;border-radius:12px;box-shadow:0 12px 40px #0009;padding:clamp(16px,4vw,28px)}
+#welcome{width:min(32rem,calc(100% - 24px))}
+#welcome::backdrop{background:#090d11c9}
+#welcome-title{font:700 clamp(20px,4vw,30px)/1.2 monospace;letter-spacing:0;text-transform:none;color:#b8f6d8}
+.welcome-kicker{font:700 11px monospace;letter-spacing:2px;color:#8ce4bc}
+#onboarding-tour{position:fixed;right:12px;bottom:12px;z-index:20;width:min(24rem,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;padding:16px}
+#onboarding-tour[data-side=top]{top:12px;bottom:auto}
+#tour-title{font-size:13px;color:#b8f6d8;margin:0}
+#tour-copy{line-height:1.55}
+.tour-highlight{outline:2px solid #8ce4bc;outline-offset:-2px}
+#tour-title:focus{outline:none}
+@media(max-width:560px){
+  header{padding:10px;gap:8px}
+  main{grid-template-columns:minmax(0,1fr)}
+  .stage{grid-row:1}
+  main>aside{min-width:0;border-top:1px solid #303943}
+  .terminal{min-height:180px}
+  .stage-label,.timeline-header{flex-wrap:wrap;gap:6px}
+}

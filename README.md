@@ -18,6 +18,12 @@ Open http://127.0.0.1:5173. For regression tests, run `npm test` (Bash required)
 
 Run `npm run build` to generate an allowlisted `dist/` directory, then `npm run preview` and open http://127.0.0.1:4173. The static preview has no local export API. The browser only enables local export on the loopback development origin (port 5173) after a successful capability check. Normal downloads and project save/load work in both modes. Never deploy the repository root; publish only `dist/`. For Cloudflare hosting, see [DEPLOYMENT.md](DEPLOYMENT.md).
 
+## First visit and startup project
+
+The welcome screen offers a short, interactive walkthrough. Use **Help** to reopen it. The tour never loads a new project or edits the one being viewed.
+
+To change the default project, make an animation in Studio, choose **Save project**, and replace `src/examples/startup-project.json` with that file. Run `npm test` before committing. The current demo is unchanged; the editor falls back to the built-in demo if the JSON is missing or invalid.
+
 ## Icon library
 
 Choose from 16 original, editable ASCII glyphs. Replace art on the selected layer to keep its motion, or add a new animated layer. The default demo uses Spark; all icons use a 16-column by 9-row grid and work with the existing printable-ASCII Bash exporter.
