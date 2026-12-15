@@ -66,3 +66,8 @@
   .terminal{min-height:180px}
   .stage-label,.timeline-header{flex-wrap:wrap;gap:6px}
 }
+
+.motion-presets{margin-top:16px;padding:8px;border:1px solid #35414d;border-radius:6px}
+.motion-presets summary{cursor:pointer;color:#b8f6d8}
+.motion-presets input[type=range]{width:100%;accent-color:#8ce4bc}
+#preset-preview{margin:8px 0;padding:6px;overflow:auto;background:#090d11;color:#8ce4bc;font:11px/1.22 monospace;border-radius:5px}

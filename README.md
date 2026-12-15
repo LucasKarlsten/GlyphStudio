@@ -38,6 +38,10 @@ Object bars can be trimmed at either edge to change visibility without deleting 
 
 Drag the green playhead handle or scrub the time ruler to seek through frames. Left/Right steps by one rendered frame at project FPS, including the final partial frame. Scrubbing pauses playback without editing the project.
 
+### Animation presets
+
+Expand **Animation presets** in Assets to preview Orbital intro, Glitch reveal, or Fade outro independently of the project. Set duration and strength and click **Apply at playhead** with an object selected. The sequence must fit in the object's visible interval. A preset appends ordinary editable clips, and one Undo removes the whole sequence. Preset definitions in `src/engine/presets.mjs` use normalized `[effect, start, end, strengthMultiplier]` tuples.
+
 ## High-resolution glyphs (v0.4 experiment)
 
 The asset library includes 16 original vector shapes rendered as Braille, half-blocks or raster ASCII at 8–32 columns, with adjustable stroke thickness. Classic ASCII assets remain available. Preview zoom changes display size only. Generated art is stored as text, so existing timeline editing and save/load work without a schema migration. Bash export accepts printable ASCII plus Braille and the three half-block characters; Unicode playback requires a UTF-8 locale and a compatible single-cell terminal font. Effects currently operate on whole glyphs, not individual dots. Arbitrary SVG/PNG import is not implemented.
