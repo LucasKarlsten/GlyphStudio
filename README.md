@@ -46,6 +46,10 @@ The asset library includes 16 original vector shapes rendered as Braille, half-b
 
 Run npm run dev inside WSL from a repository stored on the Linux filesystem. Export locally generates the script on the server in the ignored exports/ directory, with unique filenames (banner.sh, banner-1.sh, etc.). Download script still uses normal browser downloads. The local server binds only to 127.0.0.1:5173, accepts same-origin JSON project data, and generates scripts itself; it never executes exports. Run bash exports/banner.sh to preview. Static hosting does not support local export.
 
+## Data-only playback export
+
+**Download .glyph** creates a versioned, pre-rendered JSON animation. It is not executable or editable; use **Save project** for editing or **Download script** for Bash playback. See the [version 1 specification](spec/README.md). A native player is not included yet.
+
 ## Terminal playback
 
 Choose Left, Center or Right in the export toolbar. The generated script calculates the padding from the terminal width at runtime. Run `bash banner.sh` or `zsh banner.sh` (Zsh invocation delegates to Bash before accessing arrays). Override the alignment at runtime with `bash banner.sh center`, `left` or `right`. Bash remains required. Alignment is horizontal and applies to the whole project canvas; playback leaves the final frame in the terminal. Terminal resize during playback is not supported.

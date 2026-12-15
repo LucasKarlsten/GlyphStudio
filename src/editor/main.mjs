@@ -9,6 +9,7 @@ import { snapTime, moveKeyframe, stepFrame } from '../engine/keyframes.mjs';
 import { loadStartupProject } from '../examples/startup.mjs';
 import { bindOnboarding } from './onboarding.mjs';
 import { exportBash } from '../exporters/bash.mjs';
+import { exportGlyph } from '../exporters/glyph.mjs';
 
 const $=id=>document.getElementById(id);
 const names={'assemble':'Particle assembly','orbit':'Orbital assembly','drop':'Gravity drop','fade-in':'Fade in','fade-out':'Fade out','glitch':'Glitch','wave':'Wave','reveal':'Reveal','decode':'Decode'};
@@ -295,6 +296,7 @@ for(const type of CLIP_TYPES){const b=button(names[type],()=>addEffect(type),'ef
 function download(name,data,type){const url=URL.createObjectURL(new Blob([data],{type})),a=element('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 $('save').onclick=()=>download('glyph-project.json',JSON.stringify(project,null,2),'application/json');$('load').onclick=()=>$('file').click();$('file').onchange=async()=>{try{const raw=JSON.parse(await $('file').files[0].text());validateProject(raw);const next=migrateProject(raw);validateProject(next);change(()=>{project=next;selected=null;selection='none';clipId=null;keyTime=null;time=0;});msg('Project loaded.');}catch(e){msg(e.message);}$('file').value='';};
 $('export').onclick=()=>{try{download('banner.sh',exportBash(project,$('export-alignment').value),'text/x-shellscript');msg('Exported banner.sh. Run: bash banner.sh or zsh banner.sh');}catch(e){msg(e.message);}};
+$('export-glyph').onclick=()=>{try{download('animation.glyph',exportGlyph(project),'application/json');msg('Exported animation.glyph (data only).');}catch(e){msg(e.message);}};
 // Only probe the current origin when running on the local dev server.
 async function enableLocalExport(){
  if(!['localhost','127.0.0.1'].includes(location.hostname)||location.port!=='5173'||location.protocol!=='http:')return;

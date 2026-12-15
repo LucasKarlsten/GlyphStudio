@@ -4,7 +4,7 @@ const steps=[
   {target:'canvas-surface',title:'2 / 5 · Move it on the canvas',text:'Click visible artwork to select it. Drag it to reposition it, or drag a corner handle to resize it. You can try it or just keep going.'},
   {target:'tour-timeline',title:'3 / 5 · Add some motion',text:'Each object has a track. Drag an effect from Assets onto a track, or select an object and click an effect. Trim a clip to change when it runs.'},
   {target:'playback-controls',title:'4 / 5 · Scrub or play',text:'Drag the playhead to inspect a moment, or click Play to run the animation. Outside controls, use Left and Right to step through frames.'},
-  {target:'export-controls',title:'5 / 5 · Take it to your terminal',text:'Save project keeps an editable JSON. Download script makes a Bash animation you can run in your terminal.'},
+  {target:'export-controls',title:'5 / 5 · Take it to your terminal',text:'Save project keeps an editable JSON. Download script makes runnable Bash. Download .glyph saves data only.'},
 ];
 
 export function bindOnboarding(doc=document) {
