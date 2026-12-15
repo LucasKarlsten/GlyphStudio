@@ -11,7 +11,7 @@ import { exportBash } from '../exporters/bash.mjs';
 
 const $=id=>document.getElementById(id);
 const names={'assemble':'Particle assembly','orbit':'Orbital assembly','drop':'Gravity drop','fade-in':'Fade in','fade-out':'Fade out','glitch':'Glitch','wave':'Wave','reveal':'Reveal','decode':'Decode'};
-const colors={assemble:'#367b67',orbit:'#367b67',drop:'#527b8b',glitch:'#795c9a',wave:'#3e729c',decode:'#997340',reveal:'#997340','fade-in':'#9b5267','fade-out':'#9b5267'};
+const effectColors={assemble:'--green',orbit:'--green',drop:'--teal',glitch:'--mauve',wave:'--blue',decode:'--peach',reveal:'--peach','fade-in':'--pink','fade-out':'--pink'};
 let project=createTimelineDemo(),time=0,selected=null,selection='none',clipId=null,keyTime=null,playing=false,raf=0,origin=0;
 const collapsed=new Set(),past=[],future=[];
 let clipboard=null,hitMap=[],stageDrag=null;
@@ -246,7 +246,7 @@ function timeline(){
     if(!collapsed.has(l.id)){
       const krow=row('Transform','child-track');krow.rail.onclick=e=>{selected=l.id;selection='object';seek(at(e,krow.rail));};
       for(const k of l.keys){const dot=button('','', 'key');dot.onclick=null;dot.style.left=100*k.t/project.duration+'%';if(l.id===selected&&selection==='key'&&keyTime===k.t)dot.classList.add('selected');dot.title=k.t.toFixed(2)+'s';dot.setAttribute('aria-label','Keyframe at '+dot.title);bindKey(dot,krow.rail,l,k);krow.rail.append(dot);}group.append(krow.r);
-      for(const c of l.effects){const f=row(names[c.type],'child-track');const b=button(names[c.type],()=>{},'effect-clip');b.style.background=colors[c.type];if(l.id===selected&&selection==='clip'&&c.id===clipId)b.classList.add('selected');position(b,c.start,c.end);for(const edge of ['start','end']){const h=element('span','trim '+edge);h.dataset.edge=edge;b.append(h);}bindClip(b,f.rail,l,c);f.rail.append(b);f.rail.onclick=e=>seek(at(e,f.rail));group.append(f.r);}
+      for(const c of l.effects){const f=row(names[c.type],'child-track');const b=button(names[c.type],()=>{},'effect-clip');b.style.setProperty('--effect-color', 'var('+effectColors[c.type]+')');if(l.id===selected&&selection==='clip'&&c.id===clipId)b.classList.add('selected');position(b,c.start,c.end);for(const edge of ['start','end']){const h=element('span','trim '+edge);h.dataset.edge=edge;b.append(h);}bindClip(b,f.rail,l,c);f.rail.append(b);f.rail.onclick=e=>seek(at(e,f.rail));group.append(f.r);}
     }
     tracks.append(group);
   }
@@ -290,7 +290,7 @@ $('icon-replace').onclick=()=>{if(object()&&assetText!==null)change(()=>{
 });};
 $('add').onclick=()=>{if($('asset-kind').value!=='text'){$('asset-kind').value='text';switchAsset();}$('asset-text').focus();};
 populateIcons();
-for(const type of CLIP_TYPES){const b=button(names[type],()=>addEffect(type),'effect-preset');b.style.borderLeftColor=colors[type];b.draggable=true;b.ondragstart=e=>e.dataTransfer.setData('text/plain',type);$('effects').append(b);}
+for(const type of CLIP_TYPES){const b=button(names[type],()=>addEffect(type),'effect-preset');b.style.setProperty('--effect-color', 'var('+effectColors[type]+')');b.draggable=true;b.ondragstart=e=>e.dataTransfer.setData('text/plain',type);$('effects').append(b);}
 function download(name,data,type){const url=URL.createObjectURL(new Blob([data],{type})),a=element('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 $('save').onclick=()=>download('glyph-project.json',JSON.stringify(project,null,2),'application/json');$('load').onclick=()=>$('file').click();$('file').onchange=async()=>{try{const raw=JSON.parse(await $('file').files[0].text());validateProject(raw);const next=migrateProject(raw);validateProject(next);change(()=>{project=next;selected=null;selection='none';clipId=null;keyTime=null;time=0;});msg('Project loaded.');}catch(e){msg(e.message);}$('file').value='';};
 $('export').onclick=()=>{try{download('banner.sh',exportBash(project,$('export-alignment').value),'text/x-shellscript');msg('Exported banner.sh. Run: bash banner.sh or zsh banner.sh');}catch(e){msg(e.message);}};
