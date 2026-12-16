@@ -629,7 +629,8 @@ $('icon-replace').onclick=()=>{if(object()&&assetText!==null)change(()=>{
   l.keys=l.keys.map(k=>({...k,x:k.x+next.x-old.x,y:k.y+next.y-old.y}));
 });};
 $('add').onclick=()=>{if(!textMode.checked){textMode.checked=true;switchAsset();}$('glyph-mode').value='classic';populateIcons();$('asset-text').focus();};
-populateIcons();
+switchAsset();
+window.addEventListener('pageshow',event=>{if(event.persisted)switchAsset();});
 for(const type of CLIP_TYPES){const b=button(names[type],()=>addEffect(type),'effect-preset');b.style.setProperty('--effect-color', 'var('+effectColors[type]+')');if(type==='dot-assemble')b.title='Assemble individual Braille dots';b.append(icon('plus'));b.draggable=true;b.ondragstart=e=>e.dataTransfer.setData('text/plain',type);$('effects').append(b);}
 for(const [id,preset] of Object.entries(PRESETS)){
   const option=element('option','',preset.label);option.value=id;$('preset-choice').append(option);
