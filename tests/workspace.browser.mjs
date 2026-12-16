@@ -9,6 +9,29 @@ export async function checkWorkspace(page){
     el.dispatchEvent(new Event(event));
   },[value,event]);
   if(await page.isVisible('#welcome-dismiss'))await click('#welcome-dismiss');
+  // The startup project changes glyphs and clears old positions across the loop.
+  await page.evaluate(async()=>{
+    const {render}=await import('/src/engine/render.mjs');
+    const {loadStartupProject}=await import('/src/examples/startup.mjs');
+    const project=await loadStartupProject();
+    const seek=document.querySelector('#seek'),preview=document.querySelector('#preview');
+    const nodes=Array.from(preview.querySelectorAll('.terminal-cell'),cell=>cell.firstChild);
+    const sample=document.createElement('span');
+    for(const t of [0,1.2,2.7,3.98,0]){
+      seek.value=t;
+      seek.dispatchEvent(new Event('input'));
+      const expected=render(project,t).flat();
+      const cells=preview.querySelectorAll('.terminal-cell');
+      if(cells.length!==expected.length)throw Error('Incorrect terminal dimensions');
+      cells.forEach((cell,i)=>{
+        if(cell.firstChild!==nodes[i])throw Error('Terminal rebuilt while scrubbing');
+        sample.style.color=expected[i].color;
+        if(cell.textContent!==expected[i].ch||cell.style.color!==sample.style.color){
+          throw Error('Stale terminal cell '+i+' at '+t);
+        }
+      });
+    }
+  });
   for(const [width,height] of [[1920,1080],[900,560],[390,800],[1280,800]]){
     await page.setViewportSize({width,height});
     await paint();
@@ -51,10 +74,14 @@ export async function checkWorkspace(page){
   await click('#reset');
   await click('#loop');
   assert(await page.isChecked('#loop'),'Loop toggle');
-  await click('#loop');
+  await edit('#seek','3.9','input');
+  const firstCell=await page.locator('.terminal-cell').first().elementHandle();
   await click('#play');
   assert(await page.getByRole('button',{name:'Pause',exact:true}).isVisible(),'Missing Pause label');
+  await page.waitForFunction(()=>document.querySelector('#seek').valueAsNumber<1);
+  assert(await firstCell.evaluate(cell=>cell===document.querySelector('.terminal-cell')),'Terminal rebuilt at loop boundary');
   await click('#play');
+  await click('#loop');
   await click('#reset');
   await page.getByRole('radio',{name:'Text',exact:true}).check();
   await page.fill('#asset-text','TEST');

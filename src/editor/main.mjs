@@ -70,17 +70,44 @@ function repairSelection(){if(!object()){selected=null;selection='none';clipId=n
 function change(fn){stop();const before=clone();try{fn();validateProject(project);record(before);repairSelection();draw();}catch(e){project=before;repairSelection();draw();msg(e.message);}}
 function history(from,to){if(!from.length)return;stop();to.push(clone());project=from.pop();repairSelection();draw();}
 $('undo').onclick=()=>history(past,future);$('redo').onclick=()=>history(future,past);
-function preview(){
-  hitMap=Array.from({length:project.height},()=>Array(project.width).fill(null));
-  const grid=render(project,time,hitMap),pre=$('preview');pre.replaceChildren();
-  pre.style.width=project.width+'ch';pre.style.height=(project.height*1.22)+'em';
+// Keep terminal elements and text nodes alive across playback, scrubs and edits.
+let cells=[],previousFrame=[];
+function resizePreview(){
+  const {width,height}=project,pre=$('preview');
+  pre.style.width=width+'ch';
+  pre.style.height=(height*1.22)+'em';
   const fragment=document.createDocumentFragment();
-  for(const row of grid){const line=document.createElement('span');line.className='terminal-row';for(const c of row){const cell=document.createElement('span');cell.className='terminal-cell';cell.textContent=c.ch;cell.style.color=c.color;line.append(cell);}fragment.append(line);}pre.append(fragment);
+  cells=Array.from({length:height},()=>{
+    const line=element('span','terminal-row');
+    fragment.append(line);
+    return Array.from({length:width},()=>{
+      const cell=element('span','terminal-cell',' ');
+      line.append(cell);
+      return cell;
+    });
+  });
+  pre.replaceChildren(fragment);
+  hitMap=Array.from({length:height},()=>Array(width));
+  previousFrame=[];
+}
+function preview(){
+  if(cells.length!==project.height||cells[0].length!==project.width)resizePreview();
+  // Clear hits even when two overlapping layers produce identical glyphs.
+  for(const row of hitMap)row.fill(null);
+  const grid=render(project,time,hitMap);
+  for(let y=0;y<grid.length;y++){
+    const row=grid[y],before=previousFrame[y];
+    for(let x=0;x<row.length;x++){
+      const next=row[x],old=before?.[x];
+      if(next.ch!==old?.ch)cells[y][x].firstChild.data=next.ch;
+      if(next.color!==old?.color)cells[y][x].style.color=next.color;
+    }
+  }
+  previousFrame=grid;
   updateSelectionOutline();
   $('seek').value=time;
   paintRange($('seek'));
   $('now').textContent=time.toFixed(3);
-  $('end-time').textContent=project.duration.toFixed(3);
   $('track-time').textContent=time.toFixed(3)+' s';
   document.querySelectorAll('.playhead').forEach(e=>e.style.left=100*time/project.duration+'%');
   const handle=$('playhead-handle');if(handle){handle.setAttribute('aria-valuenow',String(time));handle.setAttribute('aria-valuetext',time.toFixed(3)+' seconds');}
@@ -425,7 +452,9 @@ function timeline(){
     (match&&!match.disabled?match:tracks.querySelector('.selected')??handle).focus({preventScroll:true});
   }
 }
-function draw(){time=clamp(time,0,project.duration);repairSelection();for(const id of ['width','height','duration','fps'])$(id).value=project[id];$('seek').max=project.duration;$('dimensions').textContent=project.width+' × '+project.height+' · '+project.fps+' FPS';const oversized=project.layers.filter(l=>!fitsCanvas(l.text,project.width,project.height));const outside=project.layers.filter(l=>fitsCanvas(l.text,project.width,project.height)&&l.keys.some(k=>!positionFits(l.text,k.x,k.y,project.width,project.height)));$('canvas-warning').textContent=[oversized.length?oversized.length+' object(s) too large for canvas.': '',outside.length?outside.length+' object(s) have positions outside canvas.':''].filter(Boolean).join(' ');timeline();inspect();preview();fit();updateHistory();}
+function draw(){
+  $('end-time').textContent=project.duration.toFixed(3);
+  time=clamp(time,0,project.duration);repairSelection();for(const id of ['width','height','duration','fps'])$(id).value=project[id];$('seek').max=project.duration;$('dimensions').textContent=project.width+' × '+project.height+' · '+project.fps+' FPS';const oversized=project.layers.filter(l=>!fitsCanvas(l.text,project.width,project.height));const outside=project.layers.filter(l=>fitsCanvas(l.text,project.width,project.height)&&l.keys.some(k=>!positionFits(l.text,k.x,k.y,project.width,project.height)));$('canvas-warning').textContent=[oversized.length?oversized.length+' object(s) too large for canvas.': '',outside.length?outside.length+' object(s) have positions outside canvas.':''].filter(Boolean).join(' ');timeline();inspect();preview();fit();updateHistory();}
 $('seek').oninput=e=>seek(Number(e.target.value));$('reset').onclick=()=>seek(0);
 $('play').onclick=()=>{if(playing){stop();inspect();return;}if(time>=project.duration)time=0;playing=true;origin=performance.now()-time*1000;updateTransport();function tick(n){if(!playing)return;time=(n-origin)/1000;if(time>=project.duration){if($('loop').checked){time=0;origin=n;}else{time=project.duration;stop();}}preview();if(playing)raf=requestAnimationFrame(tick);else inspect();}raf=requestAnimationFrame(tick);};
 for(const id of ['width','height','duration','fps'])$(id).onchange=()=>change(()=>{const e=$(id),oldWidth=project.width,oldHeight=project.height;project[id]=clamp(Number(e.value),Number(e.min),Number(e.max));if(id!=='duration')project[id]=Math.round(project[id]);for(const l of project.layers){if(id==='width'||id==='height')l.keys=recenterKeys(l,oldWidth,oldHeight,project.width,project.height);l.start=Math.min(l.start,project.duration);l.end=Math.min(l.end,project.duration);l.effects=l.effects.map(c=>({...c,end:Math.min(c.end,project.duration)})).filter(c=>c.start<c.end);l.keys=[...new Map(l.keys.map(k=>[Math.min(k.t,project.duration),{...k,t:Math.min(k.t,project.duration)}])).values()];}});
