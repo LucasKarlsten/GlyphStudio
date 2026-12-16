@@ -5,9 +5,17 @@ export async function checkImports(page){
   const svg=body=>'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 32">'+body+'</svg>';
   const requests=[];
   const track=request=>{if(/^https?:/.test(request.url()))requests.push(request.url());};
-  page.on('request',track);
   try{
     await page.getByRole('radio',{name:'Import'}).check();
+    await page.reload();
+    await page.waitForSelector('.key');
+    if(await page.getByRole('radio',{name:'Import'}).isChecked()){
+      assert(await page.isVisible('#choose-art'),'Restored Import tab has hidden controls');
+      assert(await page.isHidden('#icon-settings'),'Restored Import tab shows Icon controls');
+    }else{
+      await page.getByRole('radio',{name:'Import'}).check();
+    }
+    page.on('request',track);
     const choose=async source=>{
       await page.locator('#art-file').setInputFiles({name:'logo.svg',mimeType:'image/svg+xml',buffer:Buffer.from(source)});
       await page.waitForFunction(()=>!document.querySelector('#art-source').textContent.includes('Reading'));
