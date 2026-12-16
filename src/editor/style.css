@@ -108,3 +108,82 @@
   outline: 2px solid var(--mauve);
   outline-offset: 3px;
 }
+
+/* Workspace */
+*{scrollbar-color:var(--surface1) var(--mantle)}
+body{height:100dvh;display:grid;grid-template-columns:minmax(0,1fr);overflow:hidden;font-variant-numeric:tabular-nums}
+header,nav,.header-actions{gap:6px;font-size:12px}
+header,nav{padding:5px 10px}
+header button,header select,nav button{padding:5px 8px;white-space:nowrap}
+header h1{font-size:15px;letter-spacing:1px}
+.header-actions{border-inline:1px solid var(--surface1);padding-inline:8px}
+nav{display:flex;background:var(--mantle)}
+nav [aria-expanded=true],nav [aria-pressed=true]{color:var(--mauve);border-color:var(--mauve)}
+#focus-mode{margin-left:auto}
+.split{min-width:0;min-height:0;border:none;border-radius:0;padding:0;background:var(--surface0);touch-action:none;cursor:col-resize}
+.split.vertical{cursor:row-resize}
+.split:hover,.split:focus-visible{background:var(--mauve)}
+.hide-assets :is(#asset-panel,.split.assets),.hide-properties :is(#properties,.split.properties),.hide-timeline :is(.timeline,.vertical){display:none}
+@media(min-width:851px) and (min-height:540px){
+  body{--bottom:clamp(140px,var(--timeline,35vh),48vh);grid-template-rows:auto auto minmax(0,1fr) 7px var(--bottom)}
+  body.hide-timeline{grid-template-rows:auto auto minmax(0,1fr) 0 0}
+  main{--left:clamp(180px,var(--assets,220px),28vw) 7px;--right:7px clamp(200px,var(--properties,260px),30vw);grid-template-columns:var(--left) minmax(0,1fr) var(--right)}
+  .hide-assets main{--left:0 0}
+  .hide-properties main{--right:0 0}
+  .stage{grid-column:3;grid-row:1;padding:10px}
+  .split.properties{grid-column:4;grid-row:1}
+  #properties{grid-column:5;grid-row:1}
+}
+.timeline{padding:6px 12px}
+.timeline-header{margin:0;gap:12px;justify-content:start}
+.timeline-header h2{margin:6px 0}
+#scale{padding:2px;width:auto}
+#tracks>.object-group,#tracks>.ruler{width:calc(100% * var(--scale,1))}
+.track-label{position:sticky;left:0;z-index:7;font-size:12px;gap:2px;padding:1px 3px}
+.track-label .collapse{flex:none;width:28px;height:28px;font-size:16px}
+.track-label button:focus-visible{outline-offset:-2px}
+.trim{width:11px}
+.effect-clip:not(.selected){background:color-mix(in srgb,var(--effect-color) 25%,var(--mantle));color:var(--text);border-color:var(--effect-color)}
+.ruler .tick{transform:none;margin-left:10px;pointer-events:none}
+.ruler .tick:nth-last-child(2){transform:translateX(-100%);margin-left:-10px}
+#inspector-title{color:var(--lavender);overflow-wrap:anywhere}
+#properties details{border-top:1px solid var(--surface1);margin-top:16px;padding-top:12px}
+summary{cursor:pointer}
+.asset-actions{grid-template-columns:1fr 1fr}
+.asset-actions #add{grid-column:1/-1}
+#message:empty,#canvas-warning:empty{display:none}
+#message,#canvas-warning{max-height:3em;overflow:auto}
+@media(max-width:850px),(max-height:539px){
+  body{grid-template-rows:auto minmax(0,42fr) auto minmax(0,58fr);--track-label:135px}
+  main{display:contents}
+  header{flex-wrap:nowrap;overflow-x:auto}
+  header h1,.spacer,.split,#focus-mode,.timeline-header .hint{display:none}
+  header>*{flex:none}
+  .header-actions{flex-wrap:nowrap}
+  nav{grid-row:3}
+  nav button{flex:1;min-height:36px}
+  .stage{grid-row:2;padding:6px;min-height:0;overflow:auto}
+  .terminal{min-height:60px}
+  .stage-label,.stage .controls{font-size:11px;gap:4px;margin:2px 0}
+  .stage .controls input{min-width:40px}
+  #loop{min-width:0}
+  aside,.timeline{grid-row:4;min-height:0;overflow:auto}
+  .timeline{display:flex;flex-direction:column}
+  #tracks{overflow:auto;padding-right:12px}
+  .ruler{position:sticky;top:0;z-index:10;background:var(--base)}
+  #onboarding-tour{padding:10px;font-size:12px}
+}
+.art-sample{margin:8px 0;padding:8px;background:var(--crust);color:var(--lavender);max-height:200px;overflow:auto}
+.art-grid{display:block;margin:auto;flex:none}
+.art-row{display:flex;height:1.22em}
+.art-row span{flex:none;width:1ch;line-height:1.22;overflow:hidden;text-align:center}
+#icon-preview{justify-content:safe center}
+#icon-replace[hidden]+#add{grid-column:auto}
+@media(max-width:850px) and (min-height:600px){
+  header{flex-wrap:wrap;justify-content:space-between}
+  header button,header select{font-size:11px;padding:6px 4px}
+  .header-actions{order:1;flex:1 0 100%;justify-content:center;flex-wrap:wrap;padding:0;border:0}
+  .header-actions label{font-size:11px}
+}
+#track-name{overflow-wrap:anywhere;max-height:3em;overflow:auto;color:var(--lavender)}
+#track-name:empty,#track-name:not(:empty)+.hint{display:none}
