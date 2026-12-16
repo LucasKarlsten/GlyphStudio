@@ -1,0 +1,82 @@
+// Run with a Playwright Page on a fresh Studio preview using the startup fixture.
+export async function checkWorkspace(page){
+  const assert=(ok,message)=>{if(!ok)throw Error(message);};
+  const click=selector=>page.locator(selector).first().click({timeout:3000});
+  const state=()=>page.innerText('#state');
+  const paint=()=>page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))));
+  const edit=(selector,value,event='change')=>page.locator(selector).evaluate((el,[value,event])=>{
+    el.value=value;
+    el.dispatchEvent(new Event(event));
+  },[value,event]);
+  if(await page.isVisible('#welcome-dismiss'))await click('#welcome-dismiss');
+  for(const [width,height] of [[1920,1080],[900,560],[390,800],[1280,800]]){
+    await page.setViewportSize({width,height});
+    await paint();
+    assert(await page.evaluate(()=>{
+      const view=document.querySelector('.terminal'),pre=document.querySelector('#preview');
+      return view.clientWidth>=pre.offsetWidth+20&&view.clientHeight>=pre.offsetHeight+20&&document.body.scrollHeight<=innerHeight;
+    }),'Canvas overflow at '+width);
+    if(width===390||width===1280){
+      await click('#onboarding-help');
+      await click('#welcome-tour');
+      for(let step=0;step<5;step++){
+        await paint();
+        assert(await page.evaluate(()=>{
+          const a=document.querySelector('.tour-highlight').getBoundingClientRect();
+          const b=document.querySelector('#onboarding-tour').getBoundingClientRect();
+          return a.width>0&&a.top>=0&&a.bottom<=innerHeight&&(a.right<=b.left||a.left>=b.right||a.bottom<=b.top||a.top>=b.bottom);
+        }),'Tour overlap at '+width+' step '+step);
+        await click('#tour-next');
+      }
+    }
+    if(width===390){
+      await click('.object-label');
+      for(const panel of ['assets','properties','timeline','properties']){
+        await click('[data-panel='+panel+']');
+        assert(await page.isVisible('#play'),'Playback hidden');
+      }
+      assert((await page.textContent('#inspector-title')).includes('Subtitle'),'Mobile selection lost');
+    }
+  }
+  const toggle=page.locator('.collapse').first();
+  await toggle.focus();
+  for(const expanded of ['false','true']){
+    await page.keyboard.press('Space');
+    assert(await toggle.getAttribute('aria-expanded')===expanded&&await toggle.evaluate(el=>el===document.activeElement),'Toggle focus lost');
+  }
+  await click('.object-label');
+  const color='#inspector input[type=color]';
+  await edit(color,'#123456');
+  assert(await state()==='Unsaved changes'&&await page.inputValue(color)==='#123456','Single-key color');
+  await click('#undo');
+  assert(await state()==='Unchanged','Undo dirty');
+  await click('#redo');
+  await click('#export');
+  await click('#save');
+  assert((await page.innerText('#message')).includes('glyph-project.json'),'Stale export status');
+  await page.locator('.object-label').last().click();
+  await edit('#seek','.522','input');
+  await edit(color,'#abcdef');
+  assert((await page.textContent('#inspector h2')).includes('Keyed at 0.533'),'Missing snapped key');
+  await click('#undo');
+  assert(await state()==='Download requested','Saved baseline lost');
+  await click('#redo');
+  for(const accept of [false,true]){
+    await page.evaluate(async accept=>{
+      const file=await (await fetch('./src/examples/startup-project.json')).blob();
+      const transfer=new DataTransfer();
+      transfer.items.add(new File([file],'fixture.json'));
+      const input=document.querySelector('#file');
+      input.files=transfer.files;
+      const original=window.confirm;
+      let asked=false;
+      window.confirm=()=>{asked=true;return accept;};
+      try{await input.onchange();}finally{window.confirm=original;}
+      if(!asked)throw Error('Missing replacement warning');
+    },accept);
+    assert(await state()===(accept?'Loaded':'Unsaved changes'),'Replacement state');
+  }
+  await page.selectOption('#scale','4');
+  assert(await page.locator('#tracks').evaluate(el=>el.scrollWidth>el.clientWidth*3),'Timeline zoom');
+  return 'Workspace checks passed';
+}
