@@ -345,6 +345,7 @@ function addEffect(type,id=selected,start=time){
     const actual=clamp(snapTime(start,project.duration,project.fps),0,latest);
     const c={id:uid(),type,start:actual,end:actual+length,strength:1};
     l.effects.push(c);
+    if(type==='dot-assemble')time=actual;
     const reason=length<1?' · shortened to project duration.':
       start>latest?' · shifted earlier to fit before project end.':'';
     msg(names[type]+' · '+actual.toFixed(2)+'–'+c.end.toFixed(2)+' s'+reason);
