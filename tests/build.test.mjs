@@ -1,3 +1,4 @@
+import { smoke } from '../scripts/smoke.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile, readdir } from 'node:fs/promises';
@@ -27,4 +28,38 @@ test('static build contains exactly the public frontend files and all relative i
   }
  }
  assert.match(await readFile('dist/index.html','utf8'),/id="export-local"[^>]*hidden/);
+});
+
+test('production smoke check distinguishes challenges from failures',async()=>{
+  await build();
+  const challenge=()=>new Response('Challenge',{status:403,headers:{'CF-Mitigated':'challenge'}});
+  const local=async url=>{
+    const path=new URL(url).pathname;
+    return new Response(await readFile(path==='/'?'dist/index.html':'dist'+path));
+  };
+  const clean=await smoke(local,0);
+  assert.equal(clean.failed,false);
+  assert.equal(clean.results.length,5);
+  assert.ok(clean.results.every(r=>r.status==='verified'));
+
+  const blocked=await smoke(challenge,0);
+  assert.equal(blocked.failed,false);
+  assert.ok(blocked.results.every(r=>r.status==='challenged'));
+
+  const mixed=await smoke(url=>url.endsWith('/')?challenge():new Response('',{status:403}),0);
+  assert.equal(mixed.failed,true);
+  assert.equal(mixed.results[0].status,'challenged');
+  assert.match(mixed.results[1].reason,/HTTP 403/);
+
+  for(const invalid of [
+    ()=>new Response('Forbidden',{status:403}),
+    ()=>new Response('',{status:503}),
+    ()=>new Response(''),
+    ()=>new Response('<html>Wrong page</html>'),
+    ()=>{throw Error('Network failed');}
+  ]){
+    const {failed,results}=await smoke(invalid,0);
+    assert.equal(failed,true);
+    assert.ok(results.every(r=>r.status==='failed'));
+  }
 });
