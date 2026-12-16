@@ -17,10 +17,16 @@ test('static build contains exactly the public frontend files and all relative i
  await build();
  assert.deepEqual((await walk('dist')).sort(),[...publicFiles].sort());
  for(const path of publicFiles){
-  const source=await readFile(path,'utf8'),built=await readFile(join('dist',path),'utf8');
-  assert.equal(built,source);
+  const source=await readFile(path);
+  assert.deepEqual(await readFile(join('dist',path)),source);
+  if(path.endsWith('.woff2'))assert.equal(source.toString('ascii',0,4),'wOF2');
+  if(path.endsWith('.css')){
+   for(const [,file] of source.toString().matchAll(/url\((fonts\/[^)]+)\)/g)){
+    assert.ok(publicFiles.includes('src/editor/'+file),'Missing font: '+file);
+   }
+  }
   if(path.endsWith('.mjs')){
-   for(const match of built.matchAll(/(?:from\s+|import\s+)['"]([^'"]+)['"]/g)){
+   for(const match of source.toString().matchAll(/(?:from\s+|import\s+)['"]([^'"]+)['"]/g)){
     assert.ok(match[1].startsWith('.'),'Unexpected external import: '+match[1]);
     const target=new URL(match[1],new URL(path,'https://build.invalid/')).pathname.slice(1);
     assert.ok(publicFiles.includes(target),'Missing import: '+target);

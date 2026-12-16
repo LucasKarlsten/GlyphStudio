@@ -1,3 +1,4 @@
+import { publicFiles } from './build.mjs';
 import http from 'node:http';
 import { readFile, mkdir, open, realpath } from 'node:fs/promises';
 import { resolve, dirname, join } from 'node:path';
@@ -7,7 +8,7 @@ const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 const output=join(root,'exports');
 const port=5173, host='127.0.0.1';
 const hosts=new Set(['127.0.0.1:5173','localhost:5173']);
-const types={'.html':'text/html; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.json':'application/json; charset=utf-8'};
+const types={'.woff2':'font/woff2','.txt':'text/plain','.html':'text/html; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.json':'application/json; charset=utf-8'};
 function json(res,status,data){res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});res.end(JSON.stringify(data));}
 export async function saveExport(project,alignment,directory=output){
   const script=exportBash(project,alignment);
@@ -38,7 +39,7 @@ export function createServer(){
   }
   if(req.method!=='GET')return json(res,405,{error:'Method not allowed'});
   const path=req.url==='/'?'index.html':req.url.slice(1);
-  if(!/^(?:index\.html|favicon\.svg|src\/examples\/startup-project\.json|src\/[a-zA-Z0-9_/-]+\.(?:mjs|css))$/.test(path))return json(res,404,{error:'Not found'});
+  if(!publicFiles.includes(path))return json(res,404,{error:'Not found'});
   try{const absolute=join(root,path);if(await realpath(absolute)!==absolute)return json(res,403,{error:'Invalid path'});const data=await readFile(absolute);res.writeHead(200,{'Content-Type':types[path.slice(path.lastIndexOf('.'))],'X-Content-Type-Options':'nosniff','Cache-Control':'no-store'});res.end(data);}catch{return json(res,404,{error:'Not found'});}
  });
 }

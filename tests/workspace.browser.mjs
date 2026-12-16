@@ -38,6 +38,30 @@ export async function checkWorkspace(page){
       assert((await page.textContent('#inspector-title')).includes('Subtitle'),'Mobile selection lost');
     }
   }
+  await page.evaluate(()=>document.fonts.ready);
+  assert(await page.evaluate(()=>['13px Plex','600 14px Plex','12px PlexMono'].every(font=>document.fonts.check(font))),'Editor fonts unavailable');
+  await page.locator('.key').last().click();
+  assert(await page.textContent('#now')==='1.200'&&await page.textContent('#track-time')==='1.200 s','Transport and ruler disagree');
+  assert(await page.isVisible('.current .object-bar.corners')&&await page.isVisible('#selection-outline'),'Selection marks missing');
+  const x=page.getByLabel('X (center = 0)');
+  await x.fill('2');
+  await x.press('Enter');
+  assert(await x.inputValue()==='2','Position field did not commit');
+  await click('#undo');
+  await click('#reset');
+  await click('#loop');
+  assert(await page.isChecked('#loop'),'Loop toggle');
+  await click('#loop');
+  await click('#play');
+  assert(await page.getByRole('button',{name:'Pause',exact:true}).isVisible(),'Missing Pause label');
+  await click('#play');
+  await click('#reset');
+  await page.getByRole('radio',{name:'Text',exact:true}).check();
+  await page.fill('#asset-text','TEST');
+  await click('#icon-add');
+  assert(await page.textContent('#inspector-title strong')==='TEST','Text asset selection');
+  await click('#undo');
+  await page.getByRole('radio',{name:'Icon',exact:true}).check();
   const toggle=page.locator('.collapse').first();
   await toggle.focus();
   for(const expanded of ['false','true']){
@@ -48,6 +72,7 @@ export async function checkWorkspace(page){
   const color='#inspector input[type=color]';
   await edit(color,'#123456');
   assert(await state()==='Unsaved changes'&&await page.inputValue(color)==='#123456','Single-key color');
+  assert(await page.textContent('#inspector .swatch')==='#123456','Stale swatch');
   await click('#undo');
   assert(await state()==='Unchanged','Undo dirty');
   await click('#redo');
@@ -57,7 +82,7 @@ export async function checkWorkspace(page){
   await page.locator('.object-label').last().click();
   await edit('#seek','.522','input');
   await edit(color,'#abcdef');
-  assert((await page.textContent('#inspector h2')).includes('Keyed at 0.533'),'Missing snapped key');
+  assert((await page.textContent('#inspector h2.keyed')).includes('Keyed at 0.533'),'Missing snapped key');
   await click('#undo');
   assert(await state()==='Download requested','Saved baseline lost');
   await click('#redo');
