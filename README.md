@@ -28,11 +28,19 @@ To change the default project, make an animation in Studio, choose **Save projec
 
 Choose from 16 original, editable ASCII glyphs. Replace art on the selected layer to keep its motion, or add a new animated layer. The default demo uses Spark; all icons use a 16-column by 9-row grid and work with the existing printable-ASCII Bash exporter.
 
+## Import PNG or SVG
+
+Choose **Assets → Import** or drop one file onto Assets. Studio decodes the image locally. The saved project contains the converted glyphs and layer name. Keep the original file if you want to rasterize it again.
+
+- Use a still PNG (up to 5 MiB) or a static SVG (up to 512 KiB, 3,000 elements) with a viewBox or pixel dimensions. Images are limited to 4,096 pixels per side and 8 megapixels. SVG supports paths, basic shapes, groups, transforms and plain presentation attributes. Convert text to paths. For stylesheets, gradients, embedded images or linked resources, export a PNG first.
+- Choose Braille HD, Half-block or Raster ASCII. Resolution sets the width in terminal columns. Studio accounts for the taller shape of terminal cells. Lower the threshold to keep faint edges. For a light logo, enable **Invert light and dark**. Transparent pixels remain empty.
+- Choose **Add artwork** for a new object or **Replace art** to keep the selected layer’s animation. Changes support undo and redo.
+
 ## Timeline (v0.3 development)
 
 Objects own their artwork, visibility interval, transform keyframes and independent effect clips. Click an effect to add it at the playhead, or drag it onto an object track. Drag a clip to move it; drag its left/right edge to trim. Select a clip for its inspector or expand/collapse an object. Undo/redo stores up to 100 project snapshots. Save/export uses the same deterministic engine as preview.
 
-Effects are evaluated in stored order, with independent start/end/strength. Normal effects settle at their end; fade-in and fade-out affect visibility before/after their clips respectively. Object visibility is independent of effect timing. Up to 64 effects per object. Existing valid v0.2 projects are migrated on load; old effect windows become clips, and old objects remain visible from their original start until project end. The saved v3 format is not readable by v0.2.
+Character effects are evaluated in stored order, with independent start/end/strength. Normal effects settle at their end; fade-in and fade-out affect visibility before/after their clips respectively. Object visibility is independent of effect timing. Up to 64 effects per object. Existing valid v0.2 projects are migrated on load; old effect windows become clips, and old objects remain visible from their original start until project end. The saved v3 format is not readable by v0.2.
 
 Object bars can be trimmed at either edge to change visibility without deleting effects or keyframes. Drag the middle to move the object together with its effects and keys, within project bounds.
 
@@ -44,7 +52,13 @@ Expand **Animation presets** in Assets to preview Orbital intro, Glitch reveal, 
 
 ## High-resolution glyphs (v0.4 experiment)
 
-The asset library includes 16 original vector shapes rendered as Braille, half-blocks or raster ASCII at 8–32 columns, with adjustable stroke thickness. Classic ASCII assets remain available. Preview zoom changes display size only. Generated art is stored as text, so existing timeline editing and save/load work without a schema migration. Bash export accepts printable ASCII plus Braille and the three half-block characters; Unicode playback requires a UTF-8 locale and a compatible single-cell terminal font. Effects currently operate on whole glyphs, not individual dots. Arbitrary SVG/PNG import is not implemented.
+The asset library includes 16 original vector shapes rendered as Braille, half-blocks or raster ASCII at 8–32 columns, with adjustable stroke thickness. Classic ASCII assets remain available. Preview zoom changes display size only. Generated art is stored as text, so existing timeline editing and save/load work without a schema migration. Bash export accepts printable ASCII plus Braille and the three half-block characters; Unicode playback requires a UTF-8 locale and a compatible single-cell terminal font.
+
+### Dot assembly
+
+Select Braille artwork, reset the playhead and click **Dot assembly** in Effects. Press Play to watch individual dots settle into the artwork. Adjust Strength for the spread and drag the clip ends for timing. Particle assembly still moves entire cells.
+
+Dot assembly runs after character effects. Each Braille cell contains two columns and four rows of dots. Scattered dots share a cell within a layer and clip at the canvas edge. Other characters keep their cells. Overlapping dot clips use the larger current spread. Studio, Bash and .glyph use the same deterministic frames. Older Studio versions cannot open projects containing the new clip type.
 
 ## Local export
 

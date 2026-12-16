@@ -1,5 +1,5 @@
 import { EFFECTS } from './effects.mjs';
-export const CLIP_TYPES=Object.freeze([...EFFECTS.filter(x=>x!=='none'),'fade-in','fade-out']);
+export const CLIP_TYPES=Object.freeze([...EFFECTS.filter(x=>x!=='none'),'fade-in','fade-out','dot-assemble']);
 export const MAX_CLIPS=64;
 export const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 export function migrateProject(project) {

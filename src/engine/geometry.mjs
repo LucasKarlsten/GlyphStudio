@@ -1,4 +1,4 @@
-import { blankCell, rasterize } from './raster.mjs';
+import { blankCell, rasterize, brailleBit } from './raster.mjs';
 // Bounds cover non-space characters, not padding in the ASCII source.
 export function artBounds(text) {
   let left=Infinity,top=Infinity,right=-1,bottom=-1;
@@ -52,11 +52,11 @@ export function resizeArt(text,width,height){
  const b=artBounds(text),mode=resizeMode(text);
  if(!b||!mode||!Number.isInteger(width)||!Number.isInteger(height)||width<1||width>100||height<1||height>35)throw Error('Only pixel artwork can be resized');
  const [dx,dy]=mode==='braille'?[2,4]:mode==='block'?[1,2]:[1,1];
- const lines=text.split('\n').map(r=>Array.from(r)),bits=[[1,8],[2,16],[4,32],[64,128]];
+ const lines=text.split('\n').map(r=>Array.from(r));
  const pixel=(x,y)=>{
   const c=lines[b.top+Math.floor(y/dy)]?.[b.left+Math.floor(x/dx)]??' ';
   if(blankCell(c))return false;
-  if(mode==='braille')return !!((c.codePointAt(0)-0x2800)&bits[y%dy][x%dx]);
+  if(mode==='braille')return !!((c.codePointAt(0)-0x2800)&brailleBit(x%dx,y%dy));
   if(mode==='block')return !!(' ▀▄█'.indexOf(c)&(1<<(y%dy)));
   return c==='#';
  };

@@ -1,3 +1,4 @@
+import { imageArt, readArtwork } from './import-art.mjs';
 import { icon } from './icons.mjs';
 import { textArt, TEXT_FONTS } from './text-art.mjs';
 import { HIRES_ICONS, rasterIcon } from '../examples/hires-icons.mjs';
@@ -14,8 +15,8 @@ import { PRESETS, presetClips } from '../engine/presets.mjs';
 import { exportGlyph } from '../exporters/glyph.mjs';
 
 const $=id=>document.getElementById(id);
-const names={'assemble':'Particle assembly','orbit':'Orbital assembly','drop':'Gravity drop','fade-in':'Fade in','fade-out':'Fade out','glitch':'Glitch','wave':'Wave','reveal':'Reveal','decode':'Decode'};
-const effectColors={assemble:'--green',orbit:'--green',drop:'--teal',glitch:'--mauve',wave:'--blue',decode:'--peach',reveal:'--peach','fade-in':'--pink','fade-out':'--pink'};
+const names={'dot-assemble':'Dot assembly','assemble':'Particle assembly','orbit':'Orbital assembly','drop':'Gravity drop','fade-in':'Fade in','fade-out':'Fade out','glitch':'Glitch','wave':'Wave','reveal':'Reveal','decode':'Decode'};
+const effectColors={'dot-assemble':'--teal',assemble:'--green',orbit:'--green',drop:'--teal',glitch:'--mauve',wave:'--blue',decode:'--peach',reveal:'--peach','fade-in':'--pink','fade-out':'--pink'};
 // Show the finished composition on startup. Play restarts at zero from the end.
 let project=await loadStartupProject(),time=project.duration,selected=null,selection='none',clipId=null,keyTime=null,playing=false,raf=0,origin=0;
 const collapsed=new Set(),past=[],future=[];
@@ -266,10 +267,13 @@ function inspect(){
   if(selection==='clip')detail.style.setProperty('--effect-color','var('+effectColors[clip().type]+')');
   $('inspector-title').replaceChildren(element('span','corners'),subject,detail);
   if(selection==='clip'&&clip()){
-    const c=clip();field(p,'Effect',c.type,v=>change(()=>c.type=v),{choices:CLIP_TYPES.map(v=>[v,names[v]])});
+    const c=clip();
+    const types=CLIP_TYPES.filter(type=>type===c.type||supportsEffect(l,type));
+    field(p,'Effect',c.type,v=>change(()=>c.type=v),{choices:types.map(v=>[v,names[v]])});
     field(p,'Start (s)',c.start,v=>change(()=>Object.assign(c,adjustClip(c,'start',v,project.duration))),{min:0,max:project.duration,step:.01});
     field(p,'End (s)',c.end,v=>change(()=>Object.assign(c,adjustClip(c,'end',v,project.duration))),{min:0,max:project.duration,step:.01});
     field(p,'Strength',c.strength,v=>change(()=>c.strength=clamp(v,0,1)),{type:'range',min:0,max:1,step:.05});
+    if(c.type==='dot-assemble')p.append(element('p','hint','Assembles individual Braille dots. Other characters stay in place.'));
     p.append(button('Remove effect',removeSelection));
     return;
   }
@@ -326,12 +330,16 @@ function inspect(){
     p.append(button('Delete object',removeSelection));
   }
 }
+function supportsEffect(layer,type){
+  return type!=='dot-assemble'||/[⠁-⣿]/u.test(layer.text);
+}
 function addEffect(type,id=selected,start=time){
   if(!CLIP_TYPES.includes(type))return;
   if(!id){msg('Select an object or drag the effect onto its track.');return;}
   change(()=>{
     const l=project.layers.find(o=>o.id===id);
     if(!l||l.effects.length>=MAX_CLIPS)throw Error('Effect limit reached');
+    if(!supportsEffect(l,type))throw Error('Dot assembly needs Braille artwork. Choose Braille HD first.');
     const length=Math.min(1,project.duration);
     const latest=project.duration-length;
     const actual=clamp(snapTime(start,project.duration,project.fps),0,latest);
@@ -488,8 +496,15 @@ new ResizeObserver(()=>{
   if(sample)sizeArt(sample);
 }).observe($('properties'));
 const textMode=document.querySelector('input[name=kind][value=text]');
+const importMode=document.querySelector('input[name=kind][value=import]');
 let assetGeneration=0,assetText=null;
-async function showIcon(){
+let imported=null,importGeneration=0;
+function importResolution(){
+  if(!imported)return 32;
+  const {naturalWidth:w,naturalHeight:h}=imported.image;
+  return Math.max(1,Math.min(project.width,Math.floor(2*project.height*w/h)));
+}
+async function showAsset(){
   const generation=++assetGeneration,mode=$('glyph-mode').value;
   const isText=textMode.checked,name=$('icon-choice').value,cols=Number($('glyph-resolution').value);
   $('font-sample').textContent=$('asset-text').value||'Aa';$('font-sample').style.fontFamily=TEXT_FONTS[$('asset-font').value];$('font-sample').style.fontWeight=$('asset-weight').value;$('asset-font').disabled=mode==='classic';$('asset-weight').disabled=mode==='classic';
@@ -497,24 +512,100 @@ async function showIcon(){
   $('resolution-value').value=cols;
   $('stroke-value').value=$('glyph-stroke').value;
   paintRange($('glyph-resolution'));
-  $('glyph-size').textContent=mode==='classic'?'16 × 9':cols+' × '+Math.ceil(cols/2);
+  $('glyph-size').textContent='';
+  $('import-error').textContent='';
+  $('threshold-value').value=$('threshold').value;
   assetText=null;$('icon-add').disabled=true;$('icon-replace').disabled=true;
   try{
-    const art=isText?textArt($('asset-text').value,mode,cols,$('asset-font').value,$('asset-weight').value):mode==='classic'?iconText(name):await rasterIcon(name,cols,mode,Number($('glyph-stroke').value));
+    let art;
+    if(importMode.checked){
+      if(!imported){$('icon-preview').replaceChildren();return;}
+      art=imageArt(imported.image,mode,cols,$('threshold').valueAsNumber,$('invert-art').checked);
+    }else if(isText){
+      art=textArt($('asset-text').value,mode,cols,$('asset-font').value,$('asset-weight').value);
+    }else{
+      art=mode==='classic'?iconText(name):await rasterIcon(name,cols,mode,Number($('glyph-stroke').value));
+    }
     if(generation!==assetGeneration)return;
-    assetText=art;const lines=art.split('\n');$('glyph-size').textContent=Math.max(...lines.map(l=>l.length))+' × '+lines.length;drawArt($('icon-preview'),art);$('icon-add').disabled=false;$('icon-replace').disabled=!object();
-  }catch(e){if(generation===assetGeneration){$('icon-preview').textContent='';msg(e.message);}}
+    assetText=art;
+    const lines=art.split('\n');
+    $('glyph-size').textContent=Math.max(...lines.map(l=>l.length))+' × '+lines.length;
+    drawArt($('icon-preview'),art);
+    $('icon-add').disabled=false;
+    $('icon-replace').disabled=!object();
+  }catch(e){
+    if(generation!==assetGeneration)return;
+    $('icon-preview').replaceChildren();
+    if(importMode.checked)$('import-error').textContent=e.message;
+    else msg(e.message);
+  }
 }
 function populateIcons(){
   const choice=$('icon-choice'),previous=choice.value||'Spark';choice.replaceChildren();
   const names=$('glyph-mode').value==='classic'?Object.keys(ICONS):Object.keys(HIRES_ICONS);
   for(const name of names){const o=element('option','',name);o.value=name;choice.append(o);}
-  choice.value=names.includes(previous)?previous:names[0];showIcon();
+  choice.value=names.includes(previous)?previous:names[0];showAsset();
 }
-function switchAsset(){const t=textMode.checked;$('text-settings').hidden=!t;$('icon-settings').hidden=t;$('stroke-settings').hidden=t;$('glyph-resolution').max=t?100:32;$('glyph-resolution').value=t?48:16;showIcon();}
-$('asset-kind').onchange=switchAsset;$('asset-text').oninput=showIcon;for(const id of ['asset-font','asset-weight'])$(id).onchange=showIcon;
-$('glyph-mode').onchange=populateIcons;$('icon-choice').onchange=showIcon;
-$('glyph-resolution').oninput=showIcon;$('glyph-stroke').oninput=showIcon;
+function switchAsset(){
+  const text=textMode.checked,local=importMode.checked;
+  $('text-settings').hidden=!text;
+  $('icon-settings').hidden=text||local;
+  $('stroke-settings').hidden=text||local;
+  $('import-settings').hidden=$('import-options').hidden=!local;
+  $('glyph-mode').querySelector('[value=classic]').disabled=local;
+  if(local&&$('glyph-mode').value==='classic')$('glyph-mode').value='braille';
+  const resolution=$('glyph-resolution');
+  resolution.min=local?1:8;
+  resolution.step=local?1:2;
+  resolution.max=text||local?100:32;
+  resolution.value=local?importResolution():text?48:16;
+  populateIcons();
+}
+async function loadArt(file){
+  const generation=++importGeneration;
+  imported=null;
+  importMode.checked=true;
+  $('art-source').textContent='Reading artwork…';
+  switchAsset();
+  try{
+    const image=await readArtwork(file);
+    if(generation!==importGeneration)return;
+    imported={image,name:file.name.replace(/\.[^.]+$/,'')||'Artwork'};
+    $('art-source').textContent=file.name+' · '+image.naturalWidth+' × '+image.naturalHeight;
+    if(importMode.checked){
+      $('glyph-resolution').value=importResolution();
+      showAsset();
+    }
+  }catch(error){
+    if(generation===importGeneration)$('art-source').textContent=error.message;
+  }
+}
+$('choose-art').onclick=()=>$('art-file').click();
+$('art-file').onchange=e=>{
+  const file=e.target.files[0];
+  e.target.value='';
+  if(file)loadArt(file);
+};
+const assets=$('asset-panel');
+assets.ondragover=e=>{
+  if(!e.dataTransfer.types.includes('Files'))return;
+  e.preventDefault();
+  assets.classList.add('dropping');
+};
+assets.ondragleave=e=>{
+  if(!assets.contains(e.relatedTarget))assets.classList.remove('dropping');
+};
+assets.ondrop=e=>{
+  e.preventDefault();
+  assets.classList.remove('dropping');
+  if(!e.dataTransfer.files.length)return;
+  assets.scrollTop=0;
+  loadArt(e.dataTransfer.files.length===1?e.dataTransfer.files[0]:null);
+};
+$('threshold').oninput=$('invert-art').onchange=showAsset;
+$('asset-kind').onchange=switchAsset;$('asset-text').oninput=showAsset;for(const id of ['asset-font','asset-weight'])$(id).onchange=showAsset;
+$('glyph-mode').onchange=populateIcons;$('icon-choice').onchange=showAsset;
+$('glyph-resolution').oninput=showAsset;$('glyph-stroke').oninput=showAsset;
 const terminal=document.querySelector('.terminal');
 function fit(){
   const pre=$('preview'),zoom=$('preview-zoom').value;
@@ -530,7 +621,7 @@ $('scale').onchange=()=>{
   $('tracks').style.setProperty('--scale',$('scale').value);
   timeline();preview();
 };
-$('icon-add').onclick=()=>{if(assetText!==null)addObject(textMode.checked?$('asset-text').value:$('icon-choice').value,assetText);};
+$('icon-add').onclick=()=>{if(assetText!==null)addObject(importMode.checked?imported.name:textMode.checked?$('asset-text').value:$('icon-choice').value,assetText);};
 $('icon-replace').onclick=()=>{if(object()&&assetText!==null)change(()=>{
   const l=object(),old=centerOrigin(l.text,project.width,project.height);
   l.text=assetText;const next=centerOrigin(l.text,project.width,project.height);
@@ -538,7 +629,7 @@ $('icon-replace').onclick=()=>{if(object()&&assetText!==null)change(()=>{
 });};
 $('add').onclick=()=>{if(!textMode.checked){textMode.checked=true;switchAsset();}$('glyph-mode').value='classic';populateIcons();$('asset-text').focus();};
 populateIcons();
-for(const type of CLIP_TYPES){const b=button(names[type],()=>addEffect(type),'effect-preset');b.style.setProperty('--effect-color', 'var('+effectColors[type]+')');b.append(icon('plus'));b.draggable=true;b.ondragstart=e=>e.dataTransfer.setData('text/plain',type);$('effects').append(b);}
+for(const type of CLIP_TYPES){const b=button(names[type],()=>addEffect(type),'effect-preset');b.style.setProperty('--effect-color', 'var('+effectColors[type]+')');if(type==='dot-assemble')b.title='Assemble individual Braille dots';b.append(icon('plus'));b.draggable=true;b.ondragstart=e=>e.dataTransfer.setData('text/plain',type);$('effects').append(b);}
 for(const [id,preset] of Object.entries(PRESETS)){
   const option=element('option','',preset.label);option.value=id;$('preset-choice').append(option);
 }

@@ -378,3 +378,11 @@ textarea{display:block;height:112px;resize:vertical;font:12px/1.22 monospace;whi
   .command-bar button{min-height:32px}
   #onboarding-help{margin:0;order:0}
 }
+
+/* Local artwork import */
+#choose-art{width:100%;border:1px dashed var(--outline);color:var(--lavender);min-height:40px}
+#asset-panel.dropping{outline:2px solid var(--lavender);outline-offset:-3px}
+#art-source,#import-error{margin:6px 0;overflow-wrap:anywhere}
+#import-options .inline{min-height:30px;font-size:12px}
+#import-error{color:var(--peach)}
+#import-error:empty{display:none}
