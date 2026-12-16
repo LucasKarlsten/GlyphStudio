@@ -1,3 +1,4 @@
+import { brailleBit } from './raster.mjs';
 // Stateless effects. Every effect settles into the original artwork at progress 1.
 export const EFFECTS = Object.freeze(['none','assemble','reveal','decode','wave','orbit','glitch','drop']);
 export function hash(x,y,seed=0) {
@@ -45,4 +46,19 @@ export function applyEffect(cell, effect, strength, {x,y,t,q,width}) {
       break;
   }
   return result;
+}
+
+// Each dot has a stable launch offset in artwork coordinates. At zero spread
+// the original 2x4 patterns re-form, regardless of playback direction or FPS.
+export function scatterDots(buffer,ch,x,y,left,top,spread,width,height){
+  const pattern=ch.charCodeAt(0)-0x2800;
+  for(let j=0;j<4;j++)for(let i=0;i<2;i++){
+    if(!(pattern&brailleBit(i,j)))continue;
+    const u=2*x+i,v=4*y+j;
+    const dx=2*left+i+Math.round((noise(u,v,11)-.5)*48*spread);
+    const dy=4*top+j+Math.round((noise(u,v,12)-.5)*48*spread);
+    if(dx<0||dy<0||dx>=2*width||dy>=4*height)continue;
+    const index=Math.floor(dy/4)*width+Math.floor(dx/2);
+    buffer[index]|=brailleBit(dx%2,dy%4);
+  }
 }
