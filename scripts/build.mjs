@@ -2,7 +2,7 @@ import { cp, mkdir, rm, lstat } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
-const files=['index.html','favicon.svg','src/editor/main.mjs','src/editor/style.css','src/editor/text-art.mjs','src/engine/effects.mjs','src/engine/geometry.mjs','src/engine/keyframes.mjs','src/engine/project.mjs','src/engine/raster.mjs','src/engine/render.mjs','src/engine/timeline.mjs','src/examples/default-icons.mjs','src/examples/demo.mjs','src/examples/hires-icons.mjs','src/examples/timeline-demo.mjs','src/exporters/bash.mjs'];
+const files=['index.html','favicon.svg','src/editor/main.mjs','src/editor/onboarding.mjs','src/editor/style.css','src/editor/text-art.mjs','src/engine/effects.mjs','src/engine/geometry.mjs','src/engine/keyframes.mjs','src/engine/project.mjs','src/engine/presets.mjs','src/engine/raster.mjs','src/engine/render.mjs','src/engine/timeline.mjs','src/examples/default-icons.mjs','src/examples/demo.mjs','src/examples/hires-icons.mjs','src/examples/timeline-demo.mjs','src/examples/startup.mjs','src/examples/startup-project.json','src/exporters/bash.mjs','src/exporters/glyph.mjs'];
 export const publicFiles=Object.freeze(files);
 export async function build(){
  const dist=join(root,'dist');

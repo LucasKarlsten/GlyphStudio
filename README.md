@@ -18,6 +18,12 @@ Open http://127.0.0.1:5173. For regression tests, run `npm test` (Bash required)
 
 Run `npm run build` to generate an allowlisted `dist/` directory, then `npm run preview` and open http://127.0.0.1:4173. The static preview has no local export API. The browser only enables local export on the loopback development origin (port 5173) after a successful capability check. Normal downloads and project save/load work in both modes. Never deploy the repository root; publish only `dist/`. For Cloudflare hosting, see [DEPLOYMENT.md](DEPLOYMENT.md).
 
+## First visit and startup project
+
+The welcome screen offers a short, interactive walkthrough. Use **Help** to reopen it. The tour never loads a new project or edits the one being viewed.
+
+To change the default project, make an animation in Studio, choose **Save project**, and replace `src/examples/startup-project.json` with that file. Run `npm test` before committing. The current demo is unchanged; the editor falls back to the built-in demo if the JSON is missing or invalid.
+
 ## Icon library
 
 Choose from 16 original, editable ASCII glyphs. Replace art on the selected layer to keep its motion, or add a new animated layer. The default demo uses Spark; all icons use a 16-column by 9-row grid and work with the existing printable-ASCII Bash exporter.
@@ -32,6 +38,10 @@ Object bars can be trimmed at either edge to change visibility without deleting 
 
 Drag the green playhead handle or scrub the time ruler to seek through frames. Left/Right steps by one rendered frame at project FPS, including the final partial frame. Scrubbing pauses playback without editing the project.
 
+### Animation presets
+
+Expand **Animation presets** in Assets to preview Orbital intro, Glitch reveal, or Fade outro independently of the project. Set duration and strength and click **Apply at playhead** with an object selected. The sequence must fit in the object's visible interval. A preset appends ordinary editable clips, and one Undo removes the whole sequence. Preset definitions in `src/engine/presets.mjs` use normalized `[effect, start, end, strengthMultiplier]` tuples.
+
 ## High-resolution glyphs (v0.4 experiment)
 
 The asset library includes 16 original vector shapes rendered as Braille, half-blocks or raster ASCII at 8–32 columns, with adjustable stroke thickness. Classic ASCII assets remain available. Preview zoom changes display size only. Generated art is stored as text, so existing timeline editing and save/load work without a schema migration. Bash export accepts printable ASCII plus Braille and the three half-block characters; Unicode playback requires a UTF-8 locale and a compatible single-cell terminal font. Effects currently operate on whole glyphs, not individual dots. Arbitrary SVG/PNG import is not implemented.
@@ -39,6 +49,10 @@ The asset library includes 16 original vector shapes rendered as Braille, half-b
 ## Local export
 
 Run npm run dev inside WSL from a repository stored on the Linux filesystem. Export locally generates the script on the server in the ignored exports/ directory, with unique filenames (banner.sh, banner-1.sh, etc.). Download script still uses normal browser downloads. The local server binds only to 127.0.0.1:5173, accepts same-origin JSON project data, and generates scripts itself; it never executes exports. Run bash exports/banner.sh to preview. Static hosting does not support local export.
+
+## Data-only playback export
+
+**Download .glyph** creates a versioned, pre-rendered JSON animation. It is not executable or editable; use **Save project** for editing or **Download script** for Bash playback. See the [version 1 specification](spec/README.md). A native player is not included yet.
 
 ## Terminal playback
 
