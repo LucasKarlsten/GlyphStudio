@@ -37,8 +37,10 @@ export async function checkImports(page){
     await page.click('#reset');
     await page.click('#icon-add');
     assert(await page.textContent('#inspector-title strong')==='logo','Missing imported object');
+    await page.locator('#seek').fill('4');
     await page.locator('.effect-preset').filter({hasText:'Dot assembly'}).click();
     assert(await page.textContent('.clip-detail')==='Dot assembly','Missing dot effect');
+    assert(Number(await page.inputValue('#seek'))===3,'Playhead did not move to the new effect');
     await page.locator('#inspector input[type=range]').fill('0.5');
     await page.locator('.object-label').first().click();
     const original=await page.inputValue('#inspector textarea');
