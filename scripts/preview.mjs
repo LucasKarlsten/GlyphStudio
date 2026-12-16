@@ -4,7 +4,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { publicFiles } from './build.mjs';
 const root=join(dirname(fileURLToPath(import.meta.url)),'..','dist');
-const types={html:'text/html; charset=utf-8',svg:'image/svg+xml',css:'text/css; charset=utf-8',mjs:'text/javascript; charset=utf-8',json:'application/json; charset=utf-8'};
+const types={woff2:'font/woff2',txt:'text/plain',html:'text/html; charset=utf-8',svg:'image/svg+xml',css:'text/css; charset=utf-8',mjs:'text/javascript; charset=utf-8',json:'application/json; charset=utf-8'};
 const server=http.createServer(async(req,res)=>{
  const path=req.url==='/'?'index.html':req.url.slice(1);
  if(!['GET','HEAD'].includes(req.method)||!publicFiles.includes(path)){res.writeHead(404);res.end('Not found');return;}
