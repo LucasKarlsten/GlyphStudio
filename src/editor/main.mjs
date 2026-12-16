@@ -16,7 +16,8 @@ import { exportGlyph } from '../exporters/glyph.mjs';
 const $=id=>document.getElementById(id);
 const names={'assemble':'Particle assembly','orbit':'Orbital assembly','drop':'Gravity drop','fade-in':'Fade in','fade-out':'Fade out','glitch':'Glitch','wave':'Wave','reveal':'Reveal','decode':'Decode'};
 const effectColors={assemble:'--green',orbit:'--green',drop:'--teal',glitch:'--mauve',wave:'--blue',decode:'--peach',reveal:'--peach','fade-in':'--pink','fade-out':'--pink'};
-let project=await loadStartupProject(),time=0,selected=null,selection='none',clipId=null,keyTime=null,playing=false,raf=0,origin=0;
+// Show the finished composition on startup. Play restarts at zero from the end.
+let project=await loadStartupProject(),time=project.duration,selected=null,selection='none',clipId=null,keyTime=null,playing=false,raf=0,origin=0;
 const collapsed=new Set(),past=[],future=[];
 let clipboard=null,hitMap=[],stageDrag=null;
 const object=()=>project.layers.find(l=>l.id===selected);

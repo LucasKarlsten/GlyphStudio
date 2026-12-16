@@ -9,6 +9,11 @@ export async function checkWorkspace(page){
     el.dispatchEvent(new Event(event));
   },[value,event]);
   if(await page.isVisible('#welcome-dismiss'))await click('#welcome-dismiss');
+  assert(await page.textContent('#now')==='4.000','Expected the finished startup frame');
+  assert(await page.locator('#preview').evaluate(e=>e.textContent.includes('create motion, not frames.')),'Missing startup subtitle');
+  await click('#play');
+  await page.waitForFunction(()=>document.querySelector('#seek').valueAsNumber<1,null,{timeout:2000});
+  await click('#play');
   // The startup project changes glyphs and clears old positions across the loop.
   await page.evaluate(async()=>{
     const {render}=await import('/src/engine/render.mjs');
@@ -58,13 +63,13 @@ export async function checkWorkspace(page){
         await click('[data-panel='+panel+']');
         assert(await page.isVisible('#play'),'Playback hidden');
       }
-      assert((await page.textContent('#inspector-title')).includes('Subtitle'),'Mobile selection lost');
+      assert((await page.textContent('#inspector-title')).includes('Glyph Studio'),'Mobile selection lost');
     }
   }
   await page.evaluate(()=>document.fonts.ready);
   assert(await page.evaluate(()=>['13px Plex','600 14px Plex','12px PlexMono'].every(font=>document.fonts.check(font))),'Editor fonts unavailable');
-  await page.locator('.key').last().click();
-  assert(await page.textContent('#now')==='1.200'&&await page.textContent('#track-time')==='1.200 s','Transport and ruler disagree');
+  await click('.key');
+  assert(await page.textContent('#now')==='0.000'&&await page.textContent('#track-time')==='0.000 s','Transport and ruler disagree');
   assert(await page.isVisible('.current .object-bar.corners')&&await page.isVisible('#selection-outline'),'Selection marks missing');
   const x=page.getByLabel('X (center = 0)');
   await x.fill('2');
@@ -106,10 +111,14 @@ export async function checkWorkspace(page){
   await click('#export');
   await click('#save');
   assert((await page.innerText('#message')).includes('glyph-project.json'),'Stale export status');
-  await page.locator('.object-label').last().click();
+  // The wordmark has a single transform. Animate it before testing insertion.
+  await edit('#seek','1.2','input');
+  await click('.set-key');
+  await click('.object-label');
   await edit('#seek','.522','input');
   await edit(color,'#abcdef');
   assert((await page.textContent('#inspector h2.keyed')).includes('Keyed at 0.533'),'Missing snapped key');
+  await click('#undo');
   await click('#undo');
   assert(await state()==='Download requested','Saved baseline lost');
   await click('#redo');

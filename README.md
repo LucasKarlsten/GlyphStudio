@@ -22,7 +22,7 @@ Run `npm run build` to generate an allowlisted `dist/` directory, then `npm run 
 
 The welcome screen offers a short, interactive walkthrough. Use **Help** to reopen it. The tour never loads a new project or edits the one being viewed.
 
-To change the default project, make an animation in Studio, choose **Save project**, and replace `src/examples/startup-project.json` with that file. Run `npm test` before committing. The current demo is unchanged; the editor falls back to the built-in demo if the JSON is missing or invalid.
+To change the default project, make an animation in Studio, choose **Save project**, and replace `src/examples/startup-project.json` with that file. Run `npm test` before committing. Studio opens the four-layer Glyph Studio wordmark paused on its final frame. Press **Play** to watch the full animation. The editor falls back to the built-in demo if the JSON is missing or invalid.
 
 ## Icon library
 
