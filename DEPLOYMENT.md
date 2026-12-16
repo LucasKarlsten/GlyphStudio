@@ -28,6 +28,8 @@ Start with the Edit Cloudflare Workers token template, review account and zone s
 
 PRs and branch pushes validate without credentials. Merge to main triggers production validation, deployment and HTTP smoke checks. Manual workflow dispatch from main is also supported. First merge requires explicit owner approval for live deployment. No server, database or R2 binding is required.
 
+Run `npm run build && node scripts/smoke.mjs` on the deployed revision to check production. The workflow summary lists each URL. An explicit `cf-mitigated: challenge` response produces a warning and leaves that URL unverified. If every URL is challenged, a green workflow confirms deployment only. Check availability independently. Ordinary HTTP errors, network failures, invalid HTML and missing or mismatched assets fail the check after retries.
+
 After deployment, check HTTPS, Chrome/Zen editor playback and download manually. HTTP smoke tests alone do not prove browser behavior.
 
 ## Recovery
