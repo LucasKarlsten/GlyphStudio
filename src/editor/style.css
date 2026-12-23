@@ -67,6 +67,7 @@ label,.field{color:var(--subtext1)}
 .inline select{width:auto;padding-inline:4px;border-color:transparent;background:transparent}
 select:hover,.inline select:hover{background:var(--surface0);border-color:var(--outline)}
 option{background:var(--surface0);color:var(--text)}
+.error{color:var(--red)!important}
 .hint,#message,#canvas-warning{font:12px/17px Plex,Arial,sans-serif;color:var(--subtext0)}
 output,#clock,#dimensions,#track-time{font:var(--measure);color:var(--subtext0)}
 input[type=range]{
@@ -78,6 +79,7 @@ input[type=range]::-moz-range-thumb{width:8px;height:12px;border:0;border-radius
 input[type=range]:hover{cursor:ew-resize}
 .icon{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
 .icon:is(.icon-play,.icon-pause,.icon-reset),[aria-expanded=true] .icon rect{fill:currentColor}
+[aria-expanded=false] .icon rect{fill:currentColor;opacity:.4}
 .icon rect{stroke:none}
 .corners{position:relative;--corner:var(--lavender)}
 .corners::before,.corners::after{
@@ -99,7 +101,7 @@ nav [aria-expanded=true],nav [aria-pressed=true]{color:var(--lavender)}
 header nav{order:1}
 #onboarding-help{order:3}
 #export-controls{order:2;margin-left:auto;font-size:12px}
-#export-controls button{font-weight:600;color:var(--mauve)}
+#export-controls button{font-weight:600}
 #onboarding-help{margin-left:6px}
 main,.stage,.timeline,#tracks,aside{min-width:0;min-height:0}
 main,aside,.stage,.timeline{overflow:hidden}
@@ -108,7 +110,8 @@ aside>h2,.stage-label,.timeline-header{
   display:flex;align-items:center;min-height:40px;gap:16px;background:var(--base);padding:0 16px;
 }
 aside>h2{margin:0 -16px 12px;border-bottom:1px solid var(--surface0)}
-aside>h2:first-child{position:sticky;top:0;z-index:4}
+aside{scroll-padding-top:48px}
+aside>h2{position:sticky;top:0;z-index:4}
 aside>h2:not(:first-child){border-top:1px solid var(--surface0);margin:8px -16px 0;border-bottom:0}
 .split{
   min-height:0;padding:0;border-radius:0;background:var(--surface1);
@@ -167,31 +170,38 @@ aside>h2:not(:first-child){border-top:1px solid var(--surface0);margin:8px -16px
 #now{font-weight:500;color:var(--mauve)}
 #message,#canvas-warning{margin:0;padding:4px 12px;max-height:42px;overflow:auto;overflow-wrap:anywhere}
 #canvas-warning{color:var(--peach)}
-#message:empty,#canvas-warning:empty{display:none}
+#canvas-warning:empty{display:none}
+/* Reserve the status line so a message never resizes the canvas. */
+#message{min-height:26px;border-top:1px solid var(--surface0)}
+#canvas-warning::before{content:'▲';font-size:9px;margin-right:6px;vertical-align:1px}
 
 /* Asset library */
 #asset-kind{display:flex;background:var(--mantle);border-radius:4px;padding:2px;margin-bottom:12px}
 #asset-kind label{flex:1;position:relative;text-align:center;padding:4px;border-radius:2px}
 #asset-kind input{position:absolute;inset:0;margin:0;opacity:0;cursor:pointer;width:100%;height:100%}
 #asset-kind label:has(:checked){color:var(--text);background:var(--surface0);font-weight:600}
-#text-settings label,.motion-presets label,.pair label{display:block;font-size:12px;margin:8px 0 4px}
+#text-settings label,.pair label{display:block;font-size:12px;margin:8px 0 4px}
 #font-sample{font-size:18px;line-height:24px;padding:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .proof,.art-sample,#preset-preview{margin:8px 0 12px;background:var(--crust);border-radius:2px;color:var(--mauve)}
 .proof{padding-top:6px;margin-bottom:6px}
 #icon-preview,.art-sample,#preset-preview{font:12px/1.22 monospace;overflow:auto;padding:0 8px;max-height:184px}
 #icon-preview{margin:0;display:flex;align-items:safe center;min-height:78px;user-select:none}
+#icon-preview:empty::before{content:attr(data-empty);margin:auto;font:12px/17px Plex,Arial,sans-serif;color:var(--subtext0)}
 #glyph-size{display:block;text-align:right;font-size:12px;padding:0 8px 4px}
 .art-grid{display:block;margin:auto;flex:none}
 .art-row{display:flex;height:1.22em}
 .art-row span{flex:none;width:1ch;line-height:1.22;overflow:hidden;text-align:center}
 #asset-panel .field{min-height:36px;grid-template-columns:70px minmax(0,1fr);font-size:12px}
 #asset-panel .slider{grid-template-columns:70px minmax(0,1fr) 3ch}
+#asset-panel .motion-presets .slider{grid-template-columns:70px minmax(0,1fr) 4ch}
+#inspector .slider{grid-template-columns:84px minmax(0,1fr) 4ch}
 .slider output{text-align:right;color:var(--text)}
-.asset-actions{display:flex;flex-wrap:wrap;gap:2px 6px;margin-top:4px}
-.asset-actions button{min-height:32px}
+.asset-actions{display:flex;flex-wrap:wrap;gap:4px 6px;margin-top:4px}
+.asset-actions button{min-height:32px;flex:1 0 auto}
 #icon-add,.set-key{background:var(--surface0);font-weight:600;color:var(--lavender)}
 #icon-add:hover,.set-key:hover{background:var(--surface1)}
-#add{color:var(--subtext1)}
+#add{color:var(--subtext1);margin-top:8px}
+#effects-hint{margin:0 0 6px;overflow-wrap:anywhere}
 .effect-preset{display:flex;width:100%;justify-content:start;padding:4px;gap:10px}
 .effect-preset::before,.effect-name::before,.clip-detail::before{content:'';width:3px;height:12px;background:var(--effect-color);flex:none}
 .effect-preset .icon{margin-left:auto;color:var(--subtext0)}
@@ -228,6 +238,7 @@ textarea{display:block;height:112px;resize:vertical;font:12px/1.22 monospace;whi
 .swatch::before{content:'';width:16px;height:16px;background:var(--color);border-radius:2px;box-shadow:0 0 0 1px var(--surface1)}
 .field input[type=color]{position:absolute;inset:5px 0 5px 92px;width:calc(100% - 92px);opacity:0}
 .remove,.set-key{margin-top:12px;min-height:32px;vertical-align:middle}
+.set-key{width:100%}
 .remove{color:var(--red)}
 .remove:hover:enabled{color:var(--red)}
 .pair{display:grid;gap:4px 8px;grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -245,8 +256,8 @@ textarea{display:block;height:112px;resize:vertical;font:12px/1.22 monospace;whi
 .timeline-header .hint{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #track-name{font:var(--measure);color:var(--lavender);overflow-wrap:anywhere;max-height:3em;overflow:auto}
 #track-name:empty,#track-name:not(:empty)+.hint{display:none}
-#track-time{margin-left:auto;color:var(--mauve);white-space:nowrap}
-#scale{padding-right:0}
+#tour-timeline .timeline-header label{margin-left:auto}
+#track-time{color:var(--mauve);white-space:nowrap}
 #tracks{overflow:auto;scrollbar-gutter:stable;background:var(--mantle);padding:0 12px 12px 0}
 #tracks>.object-group,#tracks>.ruler{width:calc(100% * var(--scale,1))}
 .track{display:flex;align-items:center;height:30px;gap:12px;--lane:var(--mantle);background:var(--lane)}
@@ -318,6 +329,9 @@ textarea{display:block;height:112px;resize:vertical;font:12px/1.22 monospace;whi
 .tour-highlight{outline:2px solid var(--mauve);outline-offset:-2px}
 #tour-title:focus{outline:none}
 #welcome .controls{flex-wrap:wrap}
+.shortcuts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 16px;margin:8px 4px 0;color:var(--subtext1)}
+.shortcuts dd{margin:0}
+kbd{font:var(--measure);color:var(--text);background:var(--surface0);border-radius:2px;padding:1px 5px}
 :where(button,input,select,textarea,summary,[tabindex]):focus-visible,
 .loop:has(:focus-visible),#asset-kind label:has(:focus-visible),.field:has(input[type=color]:focus-visible) .swatch,
 .rail button.selected:focus-visible{
@@ -329,7 +343,7 @@ textarea{display:block;height:112px;resize:vertical;font:12px/1.22 monospace;whi
   #welcome[open],#onboarding-tour:not([hidden]){animation:appear .14s ease-out}
   @keyframes appear{from{opacity:0}}
 }
-@media(min-width:851px) and (max-width:1230px){
+@media(min-width:851px) and (max-width:1360px){
   header{gap:2px;padding-inline:8px}
   .command-bar>div,nav{padding-left:4px;margin-left:4px;gap:2px}
   header button{padding-inline:6px}
@@ -355,8 +369,13 @@ textarea{display:block;height:112px;resize:vertical;font:12px/1.22 monospace;whi
   nav button{flex:1;min-height:36px}
   nav [aria-expanded=true]{background:var(--surface0)}
   aside,.timeline{grid-row:4;min-height:0}
+  /* The selected tab already names the panel. */
+  aside>h2:first-child,.timeline-header h2{position:absolute;width:1px;height:1px;min-height:0;padding:0;margin:0;overflow:hidden;clip-path:inset(50%)}
+  aside{padding-top:12px}
+  #message{min-height:0}
+  #message:empty{display:none}
   .stage-label,.timeline-header{padding:0 8px;gap:8px;font-size:12px;min-height:32px}
-  .timeline-header h2,.stage-label span{font-size:12px}
+  .stage-label span{font-size:12px}
   #track-time,#dimensions{font-size:12px}
   #playback-controls{gap:0;padding:0 6px;min-height:40px}
   #clock{font-size:12px}
@@ -377,6 +396,14 @@ textarea{display:block;height:112px;resize:vertical;font:12px/1.22 monospace;whi
   #state{font-size:12px}
   .command-bar button{min-height:32px}
   #onboarding-help{margin:0;order:0}
+}
+
+/* Give timeline handles more room under a finger. */
+@media(pointer:coarse){
+  .track{height:40px}
+  .object-bar,.effect-clip{top:6px;height:28px}
+  .rail .key{top:4px;width:28px;height:32px}
+  .track-label .collapse,.track-label .layer-order{min-height:36px}
 }
 
 /* Local artwork import */

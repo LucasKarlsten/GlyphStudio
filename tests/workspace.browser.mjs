@@ -76,6 +76,37 @@ export async function checkWorkspace(page){
   await x.press('Enter');
   assert(await x.inputValue()==='2','Position field did not commit');
   await click('#undo');
+  // Commits rebuild the inspector. Editing must continue where the user left off.
+  const settle=()=>page.evaluate(()=>new Promise(done=>setTimeout(done,20)));
+  const focused=()=>page.evaluate(()=>document.activeElement.getAttribute('aria-label'));
+  const canvasTop=()=>page.locator('#preview').evaluate(el=>el.getBoundingClientRect().top);
+  const initial=Number(await x.inputValue()),top=await canvasTop();
+  await x.focus();
+  for(let i=0;i<3;i++){await page.keyboard.press('ArrowUp');await settle();}
+  assert(await x.inputValue()===String(initial+3),'Arrow stepping lost focus');
+  for(let i=0;i<3;i++)await page.keyboard.press('Control+z');
+  assert(await x.inputValue()===String(initial)&&await state()==='Unchanged','Undo blocked by a committed field');
+  await x.fill('2');
+  await page.keyboard.press('Tab');
+  await settle();
+  assert(await x.inputValue()==='2'&&await focused()==='Y (center = 0)','Tab lost its place');
+  await x.fill('3');
+  await page.getByLabel('Y (center = 0)').click();
+  await settle();
+  assert(await x.inputValue()==='3'&&await focused()==='Y (center = 0)','Click between fields lost focus');
+  await click('#undo');
+  await click('#undo');
+  await click('.object-label');
+  await x.fill('4');
+  await page.locator('.set-key').click({delay:50});
+  assert((await page.textContent('#inspector-title')).includes('Key 0.000')&&await x.inputValue()==='4','Pending edit swallowed a click');
+  await click('#undo');
+  await click('#undo');
+  await click('.object-label');
+  await click('.effect-preset');
+  assert((await page.innerText('#message')).includes('Particle assembly')&&await canvasTop()===top,'Message moved the canvas');
+  await click('#undo');
+  assert(await state()==='Unchanged'&&await page.innerText('#message')==='','Stale message');
   await click('#reset');
   await click('#loop');
   assert(await page.isChecked('#loop'),'Loop toggle');
@@ -104,6 +135,7 @@ export async function checkWorkspace(page){
   const color='#inspector input[type=color]';
   await edit(color,'#123456');
   assert(await state()==='Unsaved changes'&&await page.inputValue(color)==='#123456','Single-key color');
+  assert(await page.locator('header').evaluate(el=>el.scrollWidth<=el.clientWidth),'Command strip overflow');
   assert(await page.textContent('#inspector .swatch')==='#123456','Stale swatch');
   await click('#undo');
   assert(await state()==='Unchanged','Undo dirty');

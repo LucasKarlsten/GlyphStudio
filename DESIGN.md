@@ -127,7 +127,7 @@ Use accessible names on icon-only commands. Show the label and any existing shor
 
 Keep the wordmark and save state together. Follow with history, project files and workspace toggles. Align export settings and Help to the right. Divide groups with short vertical rules. Use quiet 28–32 px controls with transparent resting surfaces. Keep Script and .glyph as separate direct downloads, show terminal alignment beside them and retain the conditional local export action.
 
-The status slot uses muted text at rest. A small Peach dot accompanies “Unsaved changes.” Keep “Download requested” distinct from confirmation of disk persistence. Use the existing live message area for operation detail, recovery instructions and effect-placement notices. Let long messages wrap outside the artwork.
+The status slot uses muted text at rest. A small Peach dot accompanies “Unsaved changes.” Keep “Download requested” distinct from confirmation of disk persistence. Use the existing live message area for operation detail, recovery instructions and effect-placement notices. Let long messages wrap outside the artwork. Reserve one line under the transport on desktop so a message never resizes the canvas.
 
 In the transport, place Reset, Play/Pause and Loop together. Play owns the only large Mauve fill, with a Crust symbol. Give the seek bar a 3 px track, Lavender elapsed portion and a short rectangular thumb. Right-align the current time and quieter duration in a reserved width. Pause changes the symbol in place. A running clock must never move its neighbors.
 
@@ -144,7 +144,7 @@ Keep the subject name in the same position as selection changes. On the right, s
 | Selection | Visible composition |
 |---|---|
 | None | A single quiet line about selecting an object. Keep Project settings accessible below it. |
-| Object | Name, fixed-cell proof, raw glyph editor, visibility range, transform, Set keyframe and Delete object. Preserve the fixed-size hint where applicable. |
+| Object | Name, transform, Set keyframe, visibility range, then an Artwork disclosure with the fixed-cell proof and raw glyph editor. Delete object comes last. Preserve the fixed-size hint where applicable. |
 | Keyframe | Object name, diamond and exact time. Show transform values, editable Time and Delete keyframe. The specimen shows Spark at 1.200 s. |
 | Effect | Object name and effect family mark, then effect type, Start, End, Strength and Remove effect. Keep precise time inputs alongside the visual timeline. |
 
@@ -162,7 +162,7 @@ Treat the source pane as a glyph specimen sheet. Use an Icon / Text switch, a na
 
 - Icon mode keeps the glyph list. Text mode retains the text input, font, weight and live type sample. Distinguish the proportional type sample from the rasterized terminal proof.
 - Keep Classic ASCII, Braille HD, Half-block and Raster ASCII available. Use a common slider style and a fixed right column for resolution and stroke. Make unavailable parameters visibly inactive.
-- Group Add artwork with contextual Replace art. Keep Plain text as a separate text command. Preserve the selected object while preparing alternate art.
+- Keep Add artwork and Replace art side by side. Disable Replace art without a selection so the panel does not shift. Offer plain text inside Text mode. Preserve the selected object while preparing alternate art.
 - Show effects as continuous rows with a family strip, name and trailing plus. Hover highlights the row. Preserve click-to-add, drag-to-track and the placement hint. Keep drag available when no click target is selected.
 - Use one disclosure for motion presets. Preserve sequence, duration, strength, independent preview progress, sample and Apply at playhead. Keep its preview visually smaller than the source proof.
 
