@@ -6,18 +6,18 @@
   <h1><span class="mark corners" aria-hidden="true"></span>Glyph Studio</h1>
   <small id="state" role="status">Unchanged</small>
   <div class="history">
-    <button id="undo" aria-label="Undo" title="Undo" data-icon="undo"></button>
-    <button id="redo" aria-label="Redo" title="Redo" data-icon="redo"></button>
+    <button id="undo" aria-label="Undo" title="Undo (Ctrl/Cmd+Z)" data-icon="undo"></button>
+    <button id="redo" aria-label="Redo" title="Redo (Ctrl/Cmd+Shift+Z)" data-icon="redo"></button>
   </div>
   <div class="files">
-    <button id="save" aria-label="Save project" title="Save project" data-icon="save">Save</button>
+    <button id="save" aria-label="Save project" title="Save project (Ctrl/Cmd+S)" data-icon="save">Save</button>
     <button id="load" aria-label="Open project" title="Open project" data-icon="open">Open</button>
     <input id="file" type="file" accept=".json" hidden>
   </div>
   <div id="export-controls">
-    <label class="inline">Alignment <select id="export-alignment"><option value="left">Left</option><option value="center" selected>Center</option><option value="right">Right</option></select></label>
+    <label class="inline" title="Where the script draws in the terminal">Alignment <select id="export-alignment"><option value="left">Left</option><option value="center" selected>Center</option><option value="right">Right</option></select></label>
     <button id="export" data-icon="download" aria-label="Download script" title="Download script">Script</button>
-    <button id="export-glyph" aria-label="Download .glyph" title="Download .glyph">.glyph</button>
+    <button id="export-glyph" aria-label="Download .glyph" title="Download .glyph (playback data only)" data-icon="download">.glyph</button>
     <button id="export-local" hidden>Export locally</button>
   </div>
   <button id="onboarding-help">Help</button>
@@ -37,14 +37,14 @@
     <label><input type="radio" name="kind" value="text">Text</label>
     <label><input type="radio" name="kind" value="import">Import</label>
   </div>
-  <div id="text-settings" hidden><label for="asset-text">Text</label><input id="asset-text" type="text" maxlength="80" value="Luccelito"><label for="asset-font">Font</label><select id="asset-font"><option value="sans">Sans (Arial)</option><option value="mono">Mono (Courier New)</option><option value="serif">Serif (Times)</option><option value="display">Display (Georgia)</option><option value="condensed">Condensed</option></select><div id="font-sample" aria-hidden="true">Luccelito Aa</div><label for="asset-weight">Weight</label><select id="asset-weight"><option value="bold">Bold</option><option value="normal">Regular</option></select></div>
+  <div id="text-settings" hidden><label for="asset-text">Text</label><input id="asset-text" type="text" maxlength="80" value="Luccelito"><label for="asset-font">Font</label><select id="asset-font"><option value="sans">Sans (Arial)</option><option value="mono">Mono (Courier New)</option><option value="serif">Serif (Times)</option><option value="display">Display (Georgia)</option><option value="condensed">Condensed</option></select><div id="font-sample" aria-hidden="true">Luccelito Aa</div><label for="asset-weight">Weight</label><select id="asset-weight"><option value="bold">Bold</option><option value="normal">Regular</option></select><button id="add" title="Type characters directly without rasterizing them">Use plain text</button></div>
   <div id="icon-settings"><select id="icon-choice" aria-label="Choose a glyph"></select></div>
   <div id="import-settings" hidden>
     <input id="art-file" type="file" accept=".svg,.png,image/svg+xml,image/png" hidden>
     <button id="choose-art" data-icon="open">Choose PNG or SVG</button>
     <p id="art-source" class="hint" role="status">Drop a file here. Processed locally.</p>
   </div>
-  <div class="proof"><pre id="icon-preview"></pre><output id="glyph-size"></output></div>
+  <div class="proof"><pre id="icon-preview" data-empty="No preview yet"></pre><output id="glyph-size"></output></div>
   <label class="field">Render
     <select id="glyph-mode" aria-label="Render mode"><option value="classic">Classic ASCII</option><option value="braille" selected>Braille HD</option><option value="block">Half-block</option><option value="ascii">Raster ASCII</option></select>
   </label>
@@ -62,35 +62,46 @@
   <div class="asset-actions">
     <button id="icon-add" data-icon="plus">Add artwork</button>
     <button id="icon-replace">Replace art</button>
-    <button id="add">Plain text…</button>
   </div>
   <h2>Effects</h2>
+  <p class="hint" id="effects-hint"></p>
   <div id="effects"></div>
-  <p class="hint">Drag onto an object track or click to add at the playhead.</p>
 <details class="motion-presets">
   <summary>Animation presets</summary>
-  <label for="preset-choice">Sequence</label><select id="preset-choice"></select>
-  <label for="preset-duration">Duration (seconds)</label><input id="preset-duration" type="number" min=".1" max="10" step=".1" value="1.5">
-  <label for="preset-strength">Strength</label><input id="preset-strength" type="range" min="0" max="1" step=".05" value="1">
-  <label for="preset-position">Preview progress</label><input id="preset-position" type="range" min="0" max="1" step=".01" value=".45">
+  <div class="field"><label for="preset-choice">Sequence</label><select id="preset-choice"></select></div>
+  <div class="field"><label for="preset-duration">Seconds</label><input id="preset-duration" type="number" min=".1" max="10" step=".1" value="1.5"></div>
+  <div class="field slider"><label for="preset-strength">Strength</label><input id="preset-strength" type="range" min="0" max="1" step=".05" value="1"><output for="preset-strength" id="preset-strength-value"></output></div>
+  <div class="field slider"><label for="preset-position">Preview at</label><input id="preset-position" type="range" min="0" max="1" step=".01" value=".45"><output for="preset-position" id="preset-position-value"></output></div>
   <pre id="preset-preview" aria-hidden="true"></pre>
-  <button id="apply-preset">Apply at playhead</button>
-  <p class="hint">Select an object first. Presets add editable clips without replacing existing effects.</p>
+  <button id="apply-preset" aria-describedby="preset-hint">Apply at playhead</button>
+  <p class="hint" id="preset-hint"></p>
 </details></aside>
 <button class="split assets" data-size="assets" aria-label="Resize assets with arrow keys"></button><section class="stage"><div class="stage-label"><span>Terminal</span><span id="dimensions"></span><label class="inline">Zoom <select id="preview-zoom"><option value="fit" selected>Fit</option><option value="10">71%</option><option value="14">100%</option><option value="18">129%</option><option value="22">157%</option></select></label></div><div class="terminal"><div id="canvas-surface" tabindex="0" aria-label="Terminal canvas; drag objects to reposition"><pre id="preview"></pre><div class="ruler-marks" aria-hidden="true"></div><div class="corners" id="selection-outline" hidden><span class="resize-handle nw" data-resize="nw" title="Drag to resize proportionally"></span><span class="resize-handle ne" data-resize="ne" title="Drag to resize proportionally"></span><span class="resize-handle sw" data-resize="sw" title="Drag to resize proportionally"></span><span class="resize-handle se" data-resize="se" title="Drag to resize proportionally"></span></div></div></div><p id="canvas-warning" aria-live="polite"></p><div id="playback-controls" class="controls">
   <button id="reset" title="Reset playhead" aria-label="Reset playhead" data-icon="reset"></button>
   <button id="play" class="primary" title="Play / Pause (Space)" aria-label="Play" aria-keyshortcuts="Space" data-icon="play"></button>
-  <label class="inline loop"><input id="loop" type="checkbox"><span data-icon="loop"></span>Loop</label>
+  <label class="inline loop" title="Loop playback"><input id="loop" type="checkbox"><span data-icon="loop"></span>Loop</label>
   <input id="seek" type="range" min="0" step=".001" aria-label="Playhead">
   <span id="clock"><strong id="now"></strong> / <span id="end-time"></span> s</span>
 </div><p id="message" role="status" aria-live="polite"></p></section>
-<button class="split properties" data-size="properties" aria-label="Resize properties with arrow keys"></button><aside id="properties"><h2>Inspector</h2><div id="inspector-title"></div><div id="inspector"></div><details><summary>Project settings</summary><div class="pair"><div><label for="width">Columns</label><input id="width" type="number" min="10" max="100"></div><div><label for="height">Rows</label><input id="height" type="number" min="3" max="35"></div><div><label for="duration">Seconds</label><input id="duration" type="number" min=".2" max="10" step=".1"></div><div><label for="fps">FPS</label><input id="fps" type="number" min="5" max="30"></div></div></details></aside></main>
-<button class="split vertical" data-size="timeline" aria-label="Resize timeline with arrow keys"></button><section class="timeline" id="tour-timeline"><div class="timeline-header"><h2>Timeline</h2><label class="inline">Zoom <select id="scale"><option>1</option><option>2</option><option>4</option><option>8</option></select>×</label><span id="track-name"></span><span class="hint">Drag objects and corners · reorder layers with ↑ ↓ · drag clips and trim edges</span><span id="track-time"></span></div><div id="tracks"></div></section>
+<button class="split properties" data-size="properties" aria-label="Resize properties with arrow keys"></button><aside id="properties"><h2>Inspector</h2><div id="inspector-title"></div><div id="inspector"></div><details id="project-settings" open><summary>Project settings</summary><div class="pair"><div><label for="width">Columns</label><input id="width" type="number" min="10" max="100"></div><div><label for="height">Rows</label><input id="height" type="number" min="3" max="35"></div><div><label for="duration">Seconds</label><input id="duration" type="number" min=".2" max="10" step=".1"></div><div><label for="fps">FPS</label><input id="fps" type="number" min="5" max="30"></div></div></details></aside></main>
+<button class="split vertical" data-size="timeline" aria-label="Resize timeline with arrow keys"></button><section class="timeline" id="tour-timeline"><div class="timeline-header"><h2>Timeline</h2><span id="track-name"></span><span class="hint">Drag bars to move them, or their edges to trim</span><label class="inline">Zoom <select id="scale"><option value="1">1×</option><option value="2">2×</option><option value="4">4×</option><option value="8">8×</option></select></label><span id="track-time"></span></div><div id="tracks"></div></section>
 <dialog id="welcome" aria-labelledby="welcome-title" aria-describedby="welcome-description">
   <p class="welcome-kicker">GLYPH STUDIO / QUICK START</p>
   <h2 id="welcome-title">Welcome to Glyph Studio, glad to have ya!</h2>
   <p id="welcome-description">Create motion, not frames.</p>
   <div class="controls"><button id="welcome-tour" class="primary" autofocus>Take the tour</button><button id="welcome-dismiss">I know what I'm doing</button></div>
+  <details>
+    <summary>Keyboard shortcuts</summary>
+    <dl class="shortcuts">
+      <dt><kbd>Space</kbd></dt><dd>Play or pause</dd>
+      <dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Step one frame</dd>
+      <dt><kbd>Ctrl/Cmd</kbd> <kbd>Z</kbd></dt><dd>Undo, add <kbd>Shift</kbd> to redo</dd>
+      <dt><kbd>Ctrl/Cmd</kbd> <kbd>C</kbd> / <kbd>V</kbd></dt><dd>Copy, then paste at the playhead</dd>
+      <dt><kbd>Ctrl/Cmd</kbd> <kbd>S</kbd></dt><dd>Save project</dd>
+      <dt><kbd>Delete</kbd></dt><dd>Remove the selection</dd>
+      <dt><kbd>Esc</kbd></dt><dd>Clear the selection</dd>
+    </dl>
+  </details>
 </dialog>
 <section id="onboarding-tour" aria-label="Glyph Studio walkthrough" hidden>
   <h2 id="tour-title" tabindex="-1"></h2>

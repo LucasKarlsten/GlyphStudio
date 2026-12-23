@@ -82,6 +82,9 @@ Columns and rows define the exported character grid. Drag visible artwork direct
 - Ctrl/Cmd+C / Ctrl/Cmd+V: copy and paste the selected object, effect or keyframe at the playhead. Effects and keyframes paste onto the selected object. The internal clipboard is local to the editor session; text fields retain native copy/paste. Objects preserve their entire animation and receive new IDs. Pasted clips shift earlier if needed to fit the project.
 - Delete / Backspace: remove selected object, effect clip or keyframe. The final object and final keyframe of each object are protected.
 - Ctrl/Cmd+Z: undo; Ctrl/Cmd+Shift+Z: redo.
+- Ctrl/Cmd+S: save project, including the field being edited.
+
+**Help** lists the same shortcuts. In Inspector fields, Enter commits the value and returns the keyboard to playback. Tab and the arrow keys keep editing.
 
 Shortcuts do not intercept typing in form fields. On desktop, the timeline stays anchored and panels scroll independently.
 
