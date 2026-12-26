@@ -111,7 +111,7 @@ aside>h2,.stage-label,.timeline-header{
   display:flex;align-items:center;min-height:40px;gap:16px;background:var(--base);padding:0 16px;
 }
 aside>h2{margin:0 -16px 12px;border-bottom:1px solid var(--surface0)}
-aside{scroll-padding-top:48px}
+aside{scroll-padding-block:48px 12px}
 aside>h2{position:sticky;top:0;z-index:4}
 aside>h2:not(:first-child){border-top:1px solid var(--surface0);margin:8px -16px 0;border-bottom:0}
 .split{
@@ -197,6 +197,7 @@ aside>h2:not(:first-child){border-top:1px solid var(--surface0);margin:8px -16px
 #asset-panel .motion-presets .slider{grid-template-columns:70px minmax(0,1fr) 4ch}
 #inspector .slider{grid-template-columns:84px minmax(0,1fr) 4ch}
 .slider output{text-align:right;color:var(--text)}
+#color-target{margin:0 0 6px;overflow-wrap:anywhere}
 .asset-actions{display:flex;flex-wrap:wrap;gap:4px 6px;margin-top:4px}
 .asset-actions button{min-height:32px;flex:1 0 auto}
 #icon-add,.set-key{background:var(--surface0);font-weight:600;color:var(--lavender)}
@@ -408,6 +409,9 @@ kbd{font:var(--measure);color:var(--text);background:var(--surface0);border-radi
   .object-bar,.effect-clip{top:6px;height:28px}
   .rail .key{top:4px;width:28px;height:32px}
   .track-label .collapse,.track-label .layer-order{min-height:36px}
+  #asset-panel #asset-color .field{min-height:44px}
+  #asset-color .swatch{min-height:40px}
+  #asset-color input{inset-block:0}
 }
 
 /* Local artwork import */

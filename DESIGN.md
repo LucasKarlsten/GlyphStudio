@@ -150,7 +150,7 @@ Keep the subject name in the same position as selection changes. On the right, s
 
 **Position.** Pair X and Y in equal fields, each with a muted axis prefix. Preserve the center origin and expose “Center = 0” as field help. Keep signs and digit columns clear.
 
-**Opacity and color.** Display opacity as a decimal from 0 to 1 with the existing step. Pair a 16 px color swatch with a readout of the project hex value. The whole row activates the native picker. Keep the swatch visible on dark colors with a fine neutral keyline.
+**Opacity and color.** Display opacity as a decimal from 0 to 1 with the existing step. The color row sits below the asset proof, for icons, text and imports alike. It edits the selected object or key and names it. With no selection it sets the color of the next object. The proof always uses the color shown. Pair a 16 px color swatch with a readout of the project hex value. The whole row activates the native picker. Keep the swatch visible on dark colors with a fine neutral keyline.
 
 **Time and easing.** Use the same inset surface for the easing selector. Keep native options. A static object reads “Object transform.” An animated object shows a solid diamond and “Keyed” at an existing key or a hollow diamond and “Interpolated · edits add key” between keys. Include the snapped time. A selected key retains its own timestamp even when the playhead moves. These indicators describe current edit behavior. Only the explicit Set keyframe command looks actionable.
 

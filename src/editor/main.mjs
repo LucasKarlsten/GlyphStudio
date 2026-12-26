@@ -309,6 +309,7 @@ function inspect(){
   const p=$('inspector'),active=document.activeElement;
   const focus=p.contains(active)?active.dataset.focus:null;
   buildInspector(p);
+  showColor();
   if(focus)p.querySelector('[data-focus="'+CSS.escape(focus)+'"]')?.focus({preventScroll:true});
 }
 let artOpen=false;
@@ -318,12 +319,46 @@ function artworkDetails(parent,l){
   details.open=artOpen;
   details.append(element('summary','','Artwork'));
   sample.setAttribute('aria-hidden','true');
+  sample.style.color=editedKey(l).k.color;
   details.append(sample);
   field(details,'Glyph art (raw)',l.text,v=>change(()=>l.text=v),{type:'textarea'});
   if(!resizeMode(l.text))details.append(element('p','hint','Literal text and classic art are fixed-size terminal cells. Convert text to Braille or half-block art to resize.'));
   parent.append(details);
   drawArt(sample,l.text);
   details.ontoggle=()=>{artOpen=details.open;sizeArt(sample);};
+}
+// The keyframe an edit applies to. Between keys it is a new one, added by commitKey.
+function editedKey(l){
+  const at=selection==='key'?keyTime:snapTime(time,project.duration,project.fps);
+  const existing=selection!=='key'&&l.keys.length===1?l.keys[0]:l.keys.find(k=>k.t===at);
+  return {at,existing,k:existing??{...pose(l,at),t:at}};
+}
+function commitKey(l,{at,k},values){
+  if(!l.keys.includes(k)){l.keys.push(k);l.keys.sort((a,b)=>a.t-b.t);}
+  if(l.keys.length>1||selection==='key')time=at;
+  Object.assign(k,values);
+}
+// One color for the preview, the picker and the artwork you add. A selected object lends its own.
+let assetColor=DEFAULT_COLOR;
+const colorInput=field($('asset-color'),'Color',DEFAULT_COLOR,color=>{
+  const l=object();
+  if(l)change(()=>commitKey(l,editedKey(l),{color}));
+  else{assetColor=color;showColor();}
+},{type:'color'});
+colorInput.setAttribute('aria-describedby','color-target');
+colorInput.addEventListener('input',()=>paintColor(colorInput.value));
+function paintColor(color){
+  const swatch=$('asset-color').querySelector('.swatch');
+  swatch.textContent=color.toUpperCase();
+  swatch.style.setProperty('--color',color);
+  $('icon-preview').style.color=color;
+}
+function showColor(){
+  const l=object(),target=l&&editedKey(l),color=target?target.k.color:assetColor;
+  colorInput.value=colorInput.committed=color;
+  paintColor(color);
+  $('color-target').textContent=!l?'For the next object you add.':
+    'Edits '+l.name+(l.keys.length===1?'':' · '+(target.existing?'key':'adds key')+' at '+target.at.toFixed(3)+' s');
 }
 function buildInspector(p){
   const l=object();
@@ -350,9 +385,7 @@ function buildInspector(p){
   if(selection==='object'){
     field(p,'Name',l.name,v=>change(()=>l.name=v),{type:'text'});
   }
-  const at=selection==='key'?keyTime:snapTime(time,project.duration,project.fps);
-  const existing=selection==='object'&&l.keys.length===1?l.keys[0]:l.keys.find(k=>k.t===at);
-  const k=existing??{...pose(l,at),t:at};
+  const {at,existing,k}=editedKey(l);
   if(selection==='key'||l.keys.length===1){
     p.append(element('h2','',selection==='key'?'Transform':'Object transform'));
   }else{
@@ -363,19 +396,15 @@ function buildInspector(p){
   const position=element('div','position');
   position.append(element('span','','Position'));
   p.append(position);
-  for(const [prop,label] of [['x','X'],['y','Y'],['opacity','Opacity'],['color','Color'],['ease','Easing']]){
-    const opts=prop==='color'?{type:'color'}:prop==='ease'?{choices:[['linear','Linear'],['in','Ease in'],['out','Ease out'],['inout','Ease in/out']]}:prop==='opacity'?{min:0,max:1,step:.05}:{step:1};
+  for(const [prop,label] of [['x','X'],['y','Y'],['opacity','Opacity'],['ease','Easing']]){
+    const opts=prop==='ease'?{choices:[['linear','Linear'],['in','Ease in'],['out','Ease out'],['inout','Ease in/out']]}:prop==='opacity'?{min:0,max:1,step:.05}:{step:1};
     const axis=prop==='x'||prop==='y';
     const value=prop==='opacity'&&Number.isInteger(k.opacity*100)?k.opacity.toFixed(2):values[prop];
     const control=field(axis?position:p,label,value??'out',v=>{
       values[prop]=v;
       change(()=>{
-        if(!l.keys.includes(k)){l.keys.push(k);l.keys.sort((a,b)=>a.t-b.t);}
-        if(l.keys.length>1||selection==='key')time=at;
-        if(prop==='x'||prop==='y'){
-          const pos=fromCentered(l.text,values.x,values.y,project.width,project.height);
-          Object.assign(k,boundPosition(l.text,pos.x,pos.y,project.width,project.height));
-        }else k[prop]=v;
+        const pos=axis&&fromCentered(l.text,values.x,values.y,project.width,project.height);
+        commitKey(l,{at,k},axis?boundPosition(l.text,pos.x,pos.y,project.width,project.height):{[prop]:v});
       });
     },opts);
     if(axis){
@@ -545,7 +574,7 @@ for(const [id,[min,max]] of Object.entries(PROJECT_LIMITS)){
   input.labels[0].after(range);
 }
 for(const id of Object.keys(PROJECT_LIMITS))$(id).onchange=()=>change(()=>{const e=$(id),oldWidth=project.width,oldHeight=project.height;project[id]=clamp(Number(e.value),...PROJECT_LIMITS[id]);if(id!=='duration')project[id]=Math.round(project[id]);for(const l of project.layers){if(id==='width'||id==='height')l.keys=recenterKeys(l,oldWidth,oldHeight,project.width,project.height);l.start=Math.min(l.start,project.duration);l.end=Math.min(l.end,project.duration);l.effects=l.effects.map(c=>({...c,end:Math.min(c.end,project.duration)})).filter(c=>c.start<c.end);l.keys=[...new Map(l.keys.map(k=>[Math.min(k.t,project.duration),{...k,t:Math.min(k.t,project.duration)}])).values()];}});
-function addObject(name,text){change(()=>{if(project.layers.length>=50)throw Error('Object limit reached');const id=uid(),pos=centerOrigin(text,project.width,project.height);project.layers.push({id,name,text,start:0,end:project.duration,keys:[key(0,pos.x,pos.y)],effects:[]});selected=id;selection='object';});}
+function addObject(name,text){change(()=>{if(project.layers.length>=50)throw Error('Object limit reached');const id=uid(),pos=centerOrigin(text,project.width,project.height),color=colorInput.value;project.layers.push({id,name,text,start:0,end:project.duration,keys:[key(0,pos.x,pos.y,1,color)],effects:[]});selected=id;selection='object';});}
 // Use the same cell widths for fallback glyphs as the terminal renderer.
 function drawArt(container,art){
   const rows=art.split('\n');

@@ -1,3 +1,72 @@
+// The preview, the picker and the cells drawn on the canvas must agree. Starts and ends on a loaded project.
+async function checkColors(page,{assert,click,edit,state,color}){
+  const hex=value=>'#'+value.match(/\d+/g).slice(0,3).map(n=>Number(n).toString(16).padStart(2,'0')).join('');
+  const css=selector=>page.locator(selector).evaluate(el=>getComputedStyle(el).color).then(hex);
+  const agree=async(expected,step)=>{
+    const seen=[await page.inputValue(color),await css('#icon-preview'),(await page.textContent('#asset-color .swatch')).toLowerCase()];
+    assert(seen.every(c=>c===expected),step+': expected '+expected+', got '+seen);
+  };
+  // Every cell inside the selected object's outline.
+  const drawn=()=>page.evaluate(()=>{
+    const box=document.querySelector('#selection-outline').getBoundingClientRect();
+    return [...new Set([...document.querySelectorAll('.terminal-cell')].filter(cell=>{
+      const r=cell.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
+      return cell.textContent.trim()&&x>box.left&&x<box.right&&y>box.top&&y<box.bottom;
+    }).map(cell=>cell.style.color))];
+  }).then(all=>all.map(hex));
+  await page.keyboard.press('Escape');
+  await agree('#8ce4bc','Default');
+  for(const [kind,pick] of [['Icon',null],['Text','#ff8800']]){
+    await page.keyboard.press('Escape');
+    await page.getByRole('radio',{name:kind,exact:true}).check();
+    if(kind==='Icon')await page.selectOption('#icon-choice','Diamond');
+    if(pick)await edit(color,pick);
+    const expected=pick??'#8ce4bc';
+    await agree(expected,kind+' preview');
+    await page.waitForFunction(()=>!document.querySelector('#icon-add').disabled);
+    await click('#icon-add');
+    await agree(expected,kind+' added');
+    await edit('#inspector [data-focus=X]','-30');
+    await page.waitForTimeout(20);
+    await edit(color,'#abcdef');
+    await page.waitForTimeout(20);
+    await agree('#abcdef',kind+' recolored');
+    assert((await drawn()).includes('#abcdef')&&!(await drawn()).includes(expected),kind+' canvas color');
+    await click('#undo');
+    await agree(expected,kind+' undo');
+    await click('#redo');
+    await agree('#abcdef',kind+' redo');
+  }
+  // Selecting shows the object's own color. Clearing the selection returns to the next object's.
+  const labels=page.locator('.object-label');
+  await labels.nth(1).click();
+  await agree('#abcdef','First selection');
+  await labels.last().click();
+  const other=await page.inputValue(color);
+  assert(other!=='#abcdef'&&await css('#icon-preview')===other,'Selection did not update the picker');
+  // Effects and keyframes stay selected while their object is recolored.
+  for(const item of ['.effect-clip','.key']){
+    await click(item);
+    const before=await page.inputValue(color),title=await page.textContent('#inspector-title');
+    await edit(color,'#13579b');
+    await page.waitForTimeout(20);
+    await agree('#13579b',item);
+    assert(await page.textContent('#inspector-title')===title,item+' selection lost');
+    await click('#undo');
+    await agree(before,item+' undo');
+  }
+  await page.keyboard.press('Escape');
+  await agree('#ff8800','Cleared selection');
+  assert(await state()==='Unsaved changes','Colors were not recorded');
+  // Save, then open the saved file.
+  const [download]=await Promise.all([page.waitForEvent('download'),click('#save')]);
+  assert(await page.locator('#state').evaluate(el=>getComputedStyle(el,'::before').content)==='none','A download request looks saved');
+  await page.setInputFiles('#file',await download.path());
+  await page.waitForFunction(()=>document.querySelector('#state').textContent==='Loaded');
+  await labels.first().click();
+  await agree('#abcdef','Reloaded project');
+  await page.keyboard.press('Escape');
+}
 // Run with a Playwright Page on a fresh Studio preview using the startup fixture.
 export async function checkWorkspace(page){
   const assert=(ok,message)=>{if(!ok)throw Error(message);};
@@ -10,6 +79,21 @@ export async function checkWorkspace(page){
   },[value,event]);
   if(await page.isVisible('#welcome-dismiss'))await click('#welcome-dismiss');
   assert(await page.textContent('#now')==='4.000','Expected the finished startup frame');
+  const dot=()=>page.locator('#state').evaluate(el=>{
+    const {content,width,height,marginRight,backgroundColor}=getComputedStyle(el,'::before');
+    return content==='none'?null:{size:[width,height,marginRight].join(' '),color:backgroundColor};
+  });
+  const cleanDot=await dot();
+  assert(cleanDot?.color==='rgb(166, 227, 161)','Missing green dot');
+  // The interface must state the limits that validation applies.
+  await page.evaluate(async()=>{
+    const {PROJECT_LIMITS}=await import('/src/engine/project.mjs');
+    for(const [id,[min,max]] of Object.entries(PROJECT_LIMITS)){
+      const input=document.getElementById(id);
+      const range=document.getElementById(input.getAttribute('aria-describedby'));
+      if(range.textContent!==min+'–'+max||input.min!==String(min)||input.max!==String(max))throw Error('Wrong range for '+id);
+    }
+  });
   assert(await page.locator('#preview').evaluate(e=>e.textContent.includes('create motion, not frames.')),'Missing startup subtitle');
   await click('#play');
   await page.waitForFunction(()=>document.querySelector('#seek').valueAsNumber<1,null,{timeout:2000});
@@ -132,11 +216,13 @@ export async function checkWorkspace(page){
     assert(await toggle.getAttribute('aria-expanded')===expanded&&await toggle.evaluate(el=>el===document.activeElement),'Toggle focus lost');
   }
   await click('.object-label');
-  const color='#inspector input[type=color]';
+  const color='#asset-color input';
   await edit(color,'#123456');
   assert(await state()==='Unsaved changes'&&await page.inputValue(color)==='#123456','Single-key color');
+  const dirtyDot=await dot();
+  assert(dirtyDot.color==='rgb(250, 179, 135)'&&dirtyDot.size===cleanDot.size,'Status dots differ');
   assert(await page.locator('header').evaluate(el=>el.scrollWidth<=el.clientWidth),'Command strip overflow');
-  assert(await page.textContent('#inspector .swatch')==='#123456','Stale swatch');
+  assert(await page.textContent('#asset-color .swatch')==='#123456','Stale swatch');
   await click('#undo');
   assert(await state()==='Unchanged','Undo dirty');
   await click('#redo');
@@ -169,6 +255,8 @@ export async function checkWorkspace(page){
     },accept);
     assert(await state()===(accept?'Loaded':'Unsaved changes'),'Replacement state');
   }
+  await checkColors(page,{assert,click,edit,state,color});
+  assert((await dot())?.color===cleanDot.color,'Loaded project lost its green dot');
   await page.selectOption('#scale','4');
   assert(await page.locator('#tracks').evaluate(el=>el.scrollWidth>el.clientWidth*3),'Timeline zoom');
   return 'Workspace checks passed';
