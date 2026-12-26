@@ -127,7 +127,7 @@ Use accessible names on icon-only commands. Show the label and any existing shor
 
 Keep the wordmark and save state together. Follow with history, project files and workspace toggles. Align export settings and Help to the right. Divide groups with short vertical rules. Use quiet 28–32 px controls with transparent resting surfaces. Keep Script and .glyph as separate direct downloads, show terminal alignment beside them and retain the conditional local export action.
 
-The status slot uses muted text at rest. A small Peach dot accompanies “Unsaved changes.” Keep “Download requested” distinct from confirmation of disk persistence. Use the existing live message area for operation detail, recovery instructions and effect-placement notices. Let long messages wrap outside the artwork. Reserve one line under the transport on desktop so a message never resizes the canvas.
+The status slot uses muted text at rest. A small Peach dot accompanies “Unsaved changes.” The same dot in Green accompanies “Unchanged” and “Loaded.” Keep “Download requested” without a dot, distinct from confirmation of disk persistence. Use the existing live message area for operation detail, recovery instructions and effect-placement notices. Let long messages wrap outside the artwork. Reserve one line under the transport on desktop so a message never resizes the canvas.
 
 In the transport, place Reset, Play/Pause and Loop together. Play owns the only large Mauve fill, with a Crust symbol. Give the seek bar a 3 px track, Lavender elapsed portion and a short rectangular thumb. Right-align the current time and quieter duration in a reserved width. Pause changes the symbol in place. A running clock must never move its neighbors.
 

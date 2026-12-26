@@ -95,7 +95,8 @@ header,.command-bar>div,nav{display:flex;align-items:center;white-space:nowrap;g
 header{padding:0 12px 0 16px;min-height:48px;background:var(--mantle);border-bottom:1px solid var(--surface0);overflow-x:auto}
 .command-bar>div,nav{margin-left:8px;padding-left:8px;border-left:1px solid var(--surface0)}
 #state{font-size:12px;color:var(--subtext0);margin:0 6px}
-#state.dirty::before{content:'';display:inline-block;width:6px;height:6px;background:var(--peach);border-radius:50%;margin-right:6px}
+#state:is(.clean,.dirty)::before{content:'';display:inline-block;width:6px;height:6px;background:var(--green);border-radius:50%;margin-right:6px}
+#state.dirty::before{background:var(--peach)}
 nav button{font-size:12px;color:var(--subtext0)}
 nav [aria-expanded=true],nav [aria-pressed=true]{color:var(--lavender)}
 header nav{order:1}

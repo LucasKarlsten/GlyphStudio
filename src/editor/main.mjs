@@ -62,6 +62,8 @@ function warn(event){
 function updateState(){
   const dirty=JSON.stringify(project)!==baseline;
   $('state').classList.toggle('dirty',dirty);
+  // A requested download is not proof that the file was saved.
+  $('state').classList.toggle('clean',!dirty&&cleanLabel!=='Download requested');
   $('state').textContent=dirty?'Unsaved changes':cleanLabel;
   if(dirty)window.addEventListener('beforeunload',warn);
   else window.removeEventListener('beforeunload',warn);
