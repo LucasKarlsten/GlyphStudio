@@ -4,7 +4,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 
 const base='https://glyph.luccelito.com';
-const paths=['/','/src/editor/main.mjs','/src/editor/style.css','/src/engine/render.mjs','/favicon.svg'];
+const paths=['/','/src/editor/main.mjs','/src/editor/style.css','/src/engine/render.mjs','/favicon.svg','/manifest.webmanifest','/apple-touch-icon.png'];
 
 function validate(path,body,expected){
   // Cloudflare can append scripts to the served HTML.
