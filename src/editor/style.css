@@ -181,7 +181,7 @@ aside>h2:not(:first-child){border-top:1px solid var(--surface0);margin:8px -16px
 #asset-kind label{flex:1;position:relative;text-align:center;padding:4px;border-radius:2px}
 #asset-kind input{position:absolute;inset:0;margin:0;opacity:0;cursor:pointer;width:100%;height:100%}
 #asset-kind label:has(:checked){color:var(--text);background:var(--surface0);font-weight:600}
-#text-settings label,.pair label{display:block;font-size:12px;margin:8px 0 4px}
+#text-settings label{display:block;font-size:12px;margin:8px 0 4px}
 #font-sample{font-size:18px;line-height:24px;padding:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .proof,.art-sample,#preset-preview{margin:8px 0 12px;background:var(--crust);border-radius:2px;color:var(--mauve)}
 .proof{padding-top:6px;margin-bottom:6px}
@@ -242,7 +242,10 @@ textarea{display:block;height:112px;resize:vertical;font:12px/1.22 monospace;whi
 .set-key{width:100%}
 .remove{color:var(--red)}
 .remove:hover:enabled{color:var(--red)}
-.pair{display:grid;gap:4px 8px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.pair{display:grid;gap:12px 8px;margin-top:8px;grid-template-columns:repeat(2,minmax(0,1fr));font-size:12px}
+.pair>div{display:grid;grid-template-columns:1fr auto;gap:4px}
+.pair input{grid-column:1/-1}
+.range{font:var(--measure);color:var(--subtext0)}
 @container(max-width:222px){
   .position{grid-template-columns:1fr 1fr}
   .position>span{grid-column:1/-1}

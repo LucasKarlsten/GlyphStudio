@@ -154,7 +154,7 @@ Keep the subject name in the same position as selection changes. On the right, s
 
 **Time and easing.** Use the same inset surface for the easing selector. Keep native options. A static object reads “Object transform.” An animated object shows a solid diamond and “Keyed” at an existing key or a hollow diamond and “Interpolated · edits add key” between keys. Include the snapped time. A selected key retains its own timestamp even when the playhead moves. These indicators describe current edit behavior. Only the explicit Set keyframe command looks actionable.
 
-Separate destructive actions with extra space and a bin icon. Place the existing Project settings disclosure beneath a horizontal seam. Pair Columns with Rows and Seconds with FPS. Keep the selection heading stable when settings open.
+Separate destructive actions with extra space and a bin icon. Place the existing Project settings disclosure beneath a horizontal seam. Pair Columns with Rows and Seconds with FPS. Show the allowed range beside each label, taken from `PROJECT_LIMITS`. Keep the selection heading stable when settings open.
 
 ### Assets, effects and presets
 

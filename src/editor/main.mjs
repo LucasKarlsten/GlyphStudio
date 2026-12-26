@@ -5,7 +5,7 @@ import { HIRES_ICONS, rasterIcon } from '../examples/hires-icons.mjs';
 import { artBounds, fitsCanvas, boundPosition, positionFits, centerOrigin, toCentered, fromCentered, recenterKeys, resizeFromCorner, resizeMode, moveLayer } from '../engine/geometry.mjs';
 import { ICONS, iconText } from '../examples/default-icons.mjs';
 import { pose, render } from '../engine/render.mjs';
-import { validateProject } from '../engine/project.mjs';
+import { DEFAULT_COLOR, PROJECT_LIMITS, validateProject } from '../engine/project.mjs';
 import { CLIP_TYPES, MAX_CLIPS, migrateProject, adjustClip, adjustObject, pasteItem, clamp } from '../engine/timeline.mjs';
 import { snapTime, moveKeyframe, stepFrame } from '../engine/keyframes.mjs';
 import { loadStartupProject } from '../examples/startup.mjs';
@@ -29,7 +29,7 @@ const msg=(text,error=false)=>{
 };
 const fail=error=>msg(error.message,true);
 const uid=()=>globalThis.crypto?.randomUUID?.()??'id-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
-const key=(t,x=0,y=0,opacity=1,color='#8ce4bc',ease='out')=>({t,x,y,opacity,color,ease});
+const key=(t,x=0,y=0,opacity=1,color=DEFAULT_COLOR,ease='out')=>({t,x,y,opacity,color,ease});
 const clone=()=>structuredClone(project);
 for(const control of document.querySelectorAll('[data-icon]')){
   control.prepend(icon(control.dataset.icon));
@@ -537,7 +537,14 @@ function draw(){
   time=clamp(time,0,project.duration);repairSelection();for(const id of ['width','height','duration','fps'])$(id).value=project[id];$('seek').max=project.duration;$('dimensions').textContent=project.width+' × '+project.height+' · '+project.fps+' FPS';const oversized=project.layers.filter(l=>!fitsCanvas(l.text,project.width,project.height));const outside=project.layers.filter(l=>fitsCanvas(l.text,project.width,project.height)&&l.keys.some(k=>!positionFits(l.text,k.x,k.y,project.width,project.height)));$('canvas-warning').textContent=[oversized.length?listNames(oversized)+(oversized.length>1?' are':' is')+' too large for the canvas.':'',outside.length?listNames(outside)+(outside.length>1?' extend':' extends')+' past the canvas edge.':''].filter(Boolean).join(' ');timeline();inspect();preview();fit();updateHistory();}
 $('seek').oninput=e=>seek(Number(e.target.value));$('reset').onclick=()=>seek(0);
 $('play').onclick=()=>{if(playing){stop();inspect();return;}if(time>=project.duration)time=0;playing=true;origin=performance.now()-time*1000;updateTransport();function tick(n){if(!playing)return;time=(n-origin)/1000;if(time>=project.duration){if($('loop').checked){time=0;origin=n;}else{time=project.duration;stop();}}preview();if(playing)raf=requestAnimationFrame(tick);else inspect();}raf=requestAnimationFrame(tick);};
-for(const id of ['width','height','duration','fps'])$(id).onchange=()=>change(()=>{const e=$(id),oldWidth=project.width,oldHeight=project.height;project[id]=clamp(Number(e.value),Number(e.min),Number(e.max));if(id!=='duration')project[id]=Math.round(project[id]);for(const l of project.layers){if(id==='width'||id==='height')l.keys=recenterKeys(l,oldWidth,oldHeight,project.width,project.height);l.start=Math.min(l.start,project.duration);l.end=Math.min(l.end,project.duration);l.effects=l.effects.map(c=>({...c,end:Math.min(c.end,project.duration)})).filter(c=>c.start<c.end);l.keys=[...new Map(l.keys.map(k=>[Math.min(k.t,project.duration),{...k,t:Math.min(k.t,project.duration)}])).values()];}});
+for(const [id,[min,max]] of Object.entries(PROJECT_LIMITS)){
+  const input=$(id),range=element('span','range',min+'–'+max);
+  Object.assign(input,{min,max});
+  range.id=id+'-range';
+  input.setAttribute('aria-describedby',range.id);
+  input.labels[0].after(range);
+}
+for(const id of Object.keys(PROJECT_LIMITS))$(id).onchange=()=>change(()=>{const e=$(id),oldWidth=project.width,oldHeight=project.height;project[id]=clamp(Number(e.value),...PROJECT_LIMITS[id]);if(id!=='duration')project[id]=Math.round(project[id]);for(const l of project.layers){if(id==='width'||id==='height')l.keys=recenterKeys(l,oldWidth,oldHeight,project.width,project.height);l.start=Math.min(l.start,project.duration);l.end=Math.min(l.end,project.duration);l.effects=l.effects.map(c=>({...c,end:Math.min(c.end,project.duration)})).filter(c=>c.start<c.end);l.keys=[...new Map(l.keys.map(k=>[Math.min(k.t,project.duration),{...k,t:Math.min(k.t,project.duration)}])).values()];}});
 function addObject(name,text){change(()=>{if(project.layers.length>=50)throw Error('Object limit reached');const id=uid(),pos=centerOrigin(text,project.width,project.height);project.layers.push({id,name,text,start:0,end:project.duration,keys:[key(0,pos.x,pos.y)],effects:[]});selected=id;selection='object';});}
 // Use the same cell widths for fallback glyphs as the terminal renderer.
 function drawArt(container,art){
