@@ -19,7 +19,6 @@ jobs:
       - run: npm test
       - run: npm run deploy:dry-run
   browser:
-    name: browser (${{ matrix.browser }})
     # Pushes to a pull request branch are covered by its pull_request run.
     if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
