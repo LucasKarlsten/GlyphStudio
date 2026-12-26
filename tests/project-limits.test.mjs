@@ -2,6 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { DEFAULT_COLOR, PROJECT_LIMITS, valid } from '../src/engine/project.mjs';
+import { createBlankProject } from '../src/examples/blank.mjs';
+import { exportBash } from '../src/exporters/bash.mjs';
+import { exportGlyph } from '../src/exporters/glyph.mjs';
 import { createTimelineDemo } from '../src/examples/timeline-demo.mjs';
 
 const read=path=>readFile(new URL('../'+path,import.meta.url),'utf8');
@@ -15,6 +18,13 @@ test('validation accepts exactly the published project limits',()=>{
     for(const value of [min,max])assert.ok(valid({...project,[name]:value}),name+' '+value);
     for(const value of [min-step,max+step])assert.ok(!valid({...project,[name]:value}),name+' '+value);
   }
+});
+
+test('an empty canvas is a valid project that can be exported',()=>{
+  const project=createBlankProject();
+  assert.ok(valid(project));
+  assert.match(exportBash(project),/^#!\/usr\/bin\/env bash/);
+  assert.ok(exportGlyph(project).length);
 });
 
 test('the .glyph schema covers every valid project',async()=>{
