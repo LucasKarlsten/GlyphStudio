@@ -1,5 +1,6 @@
-// Run with a fresh Playwright Page on the local Studio preview.
-export async function checkImports(page){
+import {test} from './studio.mjs';
+
+test('import and dot assembly',async({page})=>{
   const assert=(ok,message)=>{if(!ok)throw Error(message);};
   if(await page.isVisible('#welcome-dismiss'))await page.click('#welcome-dismiss');
   const svg=body=>'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 32">'+body+'</svg>';
@@ -73,6 +74,5 @@ export async function checkImports(page){
     assert(await page.inputValue('#inspector input[type=range]')==='0.5','Effect strength lost');
     assert(!requests.length,'Unexpected network request during import');
     while(await page.isEnabled('#undo'))await page.click('#undo');
-    return 'Import and dot assembly checks passed';
   }finally{page.off('request',track);}
-}
+});

@@ -1,3 +1,5 @@
+import {test} from './studio.mjs';
+
 // The preview, the picker and the cells drawn on the canvas must agree. Starts and ends on a loaded project.
 async function checkColors(page,{assert,click,edit,state,color}){
   const hex=value=>'#'+value.match(/\d+/g).slice(0,3).map(n=>Number(n).toString(16).padStart(2,'0')).join('');
@@ -67,8 +69,7 @@ async function checkColors(page,{assert,click,edit,state,color}){
   await agree('#abcdef','Reloaded project');
   await page.keyboard.press('Escape');
 }
-// Run with a Playwright Page on a fresh Studio preview using the startup fixture.
-export async function checkWorkspace(page){
+test('workspace',async({page})=>{
   const assert=(ok,message)=>{if(!ok)throw Error(message);};
   const click=selector=>page.locator(selector).first().click({timeout:3000});
   const state=()=>page.innerText('#state');
@@ -255,9 +256,8 @@ export async function checkWorkspace(page){
     },accept);
     assert(await state()===(accept?'Loaded':'Unsaved changes'),'Replacement state');
   }
-  await checkColors(page,{assert,click,edit,state,color});
+  await test.step('Colors',()=>checkColors(page,{assert,click,edit,state,color}));
   assert((await dot())?.color===cleanDot.color,'Loaded project lost its green dot');
   await page.selectOption('#scale','4');
   assert(await page.locator('#tracks').evaluate(el=>el.scrollWidth>el.clientWidth*3),'Timeline zoom');
-  return 'Workspace checks passed';
-}
+});
