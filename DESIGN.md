@@ -127,7 +127,7 @@ Use accessible names on icon-only commands. Show the label and any existing shor
 
 Keep the wordmark and save state together. Follow with history, project files and workspace toggles. Align export settings and Help to the right. Divide groups with short vertical rules. Use quiet 28–32 px controls with transparent resting surfaces. Keep Script and .glyph as separate direct downloads, show terminal alignment beside them and retain the conditional local export action.
 
-The status slot uses muted text at rest. A small Peach dot accompanies “Unsaved changes.” Keep “Download requested” distinct from confirmation of disk persistence. Use the existing live message area for operation detail, recovery instructions and effect-placement notices. Let long messages wrap outside the artwork. Reserve one line under the transport on desktop so a message never resizes the canvas.
+The status slot uses muted text at rest. A small Peach dot accompanies “Unsaved changes.” The same dot in Green accompanies “Unchanged” and “Loaded.” Keep “Download requested” without a dot, distinct from confirmation of disk persistence. Use the existing live message area for operation detail, recovery instructions and effect-placement notices. Let long messages wrap outside the artwork. Reserve one line under the transport on desktop so a message never resizes the canvas.
 
 In the transport, place Reset, Play/Pause and Loop together. Play owns the only large Mauve fill, with a Crust symbol. Give the seek bar a 3 px track, Lavender elapsed portion and a short rectangular thumb. Right-align the current time and quieter duration in a reserved width. Pause changes the symbol in place. A running clock must never move its neighbors.
 
@@ -150,11 +150,11 @@ Keep the subject name in the same position as selection changes. On the right, s
 
 **Position.** Pair X and Y in equal fields, each with a muted axis prefix. Preserve the center origin and expose “Center = 0” as field help. Keep signs and digit columns clear.
 
-**Opacity and color.** Display opacity as a decimal from 0 to 1 with the existing step. Pair a 16 px color swatch with a readout of the project hex value. The whole row activates the native picker. Keep the swatch visible on dark colors with a fine neutral keyline.
+**Opacity and color.** Display opacity as a decimal from 0 to 1 with the existing step. The color row sits below the asset proof, for icons, text and imports alike. It edits the selected object or key and names it. With no selection it sets the color of the next object. The proof always uses the color shown. Pair a 16 px color swatch with a readout of the project hex value. The whole row activates the native picker. Keep the swatch visible on dark colors with a fine neutral keyline.
 
 **Time and easing.** Use the same inset surface for the easing selector. Keep native options. A static object reads “Object transform.” An animated object shows a solid diamond and “Keyed” at an existing key or a hollow diamond and “Interpolated · edits add key” between keys. Include the snapped time. A selected key retains its own timestamp even when the playhead moves. These indicators describe current edit behavior. Only the explicit Set keyframe command looks actionable.
 
-Separate destructive actions with extra space and a bin icon. Place the existing Project settings disclosure beneath a horizontal seam. Pair Columns with Rows and Seconds with FPS. Keep the selection heading stable when settings open.
+Separate destructive actions with extra space and a bin icon. Place the existing Project settings disclosure beneath a horizontal seam. Pair Columns with Rows and Seconds with FPS. Show the allowed range beside each label, taken from `PROJECT_LIMITS`. Keep the selection heading stable when settings open.
 
 ### Assets, effects and presets
 

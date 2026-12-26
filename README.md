@@ -26,7 +26,7 @@ To change the default project, make an animation in Studio, choose **Save projec
 
 ## Icon library
 
-Choose from 16 original, editable ASCII glyphs. Replace art on the selected layer to keep its motion, or add a new animated layer. The default demo uses Spark; all icons use a 16-column by 9-row grid and work with the existing printable-ASCII Bash exporter.
+Choose from 16 original, editable ASCII glyphs. **Color** below the preview sets the color of the next object, or edits the selected object or keyframe. The preview shows the color the artwork will have. Replace art on the selected layer to keep its motion, or add a new animated layer. The default demo uses Spark; all icons use a 16-column by 9-row grid and work with the existing printable-ASCII Bash exporter.
 
 ## Import PNG or SVG
 

@@ -95,7 +95,8 @@ header,.command-bar>div,nav{display:flex;align-items:center;white-space:nowrap;g
 header{padding:0 12px 0 16px;min-height:48px;background:var(--mantle);border-bottom:1px solid var(--surface0);overflow-x:auto}
 .command-bar>div,nav{margin-left:8px;padding-left:8px;border-left:1px solid var(--surface0)}
 #state{font-size:12px;color:var(--subtext0);margin:0 6px}
-#state.dirty::before{content:'';display:inline-block;width:6px;height:6px;background:var(--peach);border-radius:50%;margin-right:6px}
+#state:is(.clean,.dirty)::before{content:'';display:inline-block;width:6px;height:6px;background:var(--green);border-radius:50%;margin-right:6px}
+#state.dirty::before{background:var(--peach)}
 nav button{font-size:12px;color:var(--subtext0)}
 nav [aria-expanded=true],nav [aria-pressed=true]{color:var(--lavender)}
 header nav{order:1}
@@ -110,7 +111,7 @@ aside>h2,.stage-label,.timeline-header{
   display:flex;align-items:center;min-height:40px;gap:16px;background:var(--base);padding:0 16px;
 }
 aside>h2{margin:0 -16px 12px;border-bottom:1px solid var(--surface0)}
-aside{scroll-padding-top:48px}
+aside{scroll-padding-block:48px 12px}
 aside>h2{position:sticky;top:0;z-index:4}
 aside>h2:not(:first-child){border-top:1px solid var(--surface0);margin:8px -16px 0;border-bottom:0}
 .split{
@@ -180,7 +181,7 @@ aside>h2:not(:first-child){border-top:1px solid var(--surface0);margin:8px -16px
 #asset-kind label{flex:1;position:relative;text-align:center;padding:4px;border-radius:2px}
 #asset-kind input{position:absolute;inset:0;margin:0;opacity:0;cursor:pointer;width:100%;height:100%}
 #asset-kind label:has(:checked){color:var(--text);background:var(--surface0);font-weight:600}
-#text-settings label,.pair label{display:block;font-size:12px;margin:8px 0 4px}
+#text-settings label{display:block;font-size:12px;margin:8px 0 4px}
 #font-sample{font-size:18px;line-height:24px;padding:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .proof,.art-sample,#preset-preview{margin:8px 0 12px;background:var(--crust);border-radius:2px;color:var(--mauve)}
 .proof{padding-top:6px;margin-bottom:6px}
@@ -196,6 +197,7 @@ aside>h2:not(:first-child){border-top:1px solid var(--surface0);margin:8px -16px
 #asset-panel .motion-presets .slider{grid-template-columns:70px minmax(0,1fr) 4ch}
 #inspector .slider{grid-template-columns:84px minmax(0,1fr) 4ch}
 .slider output{text-align:right;color:var(--text)}
+#color-target{margin:0 0 6px;overflow-wrap:anywhere}
 .asset-actions{display:flex;flex-wrap:wrap;gap:4px 6px;margin-top:4px}
 .asset-actions button{min-height:32px;flex:1 0 auto}
 #icon-add,.set-key{background:var(--surface0);font-weight:600;color:var(--lavender)}
@@ -241,7 +243,10 @@ textarea{display:block;height:112px;resize:vertical;font:12px/1.22 monospace;whi
 .set-key{width:100%}
 .remove{color:var(--red)}
 .remove:hover:enabled{color:var(--red)}
-.pair{display:grid;gap:4px 8px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.pair{display:grid;gap:12px 8px;margin-top:8px;grid-template-columns:repeat(2,minmax(0,1fr));font-size:12px}
+.pair>div{display:grid;grid-template-columns:1fr auto;gap:4px}
+.pair input{grid-column:1/-1}
+.range{font:var(--measure);color:var(--subtext0)}
 @container(max-width:222px){
   .position{grid-template-columns:1fr 1fr}
   .position>span{grid-column:1/-1}
@@ -404,6 +409,9 @@ kbd{font:var(--measure);color:var(--text);background:var(--surface0);border-radi
   .object-bar,.effect-clip{top:6px;height:28px}
   .rail .key{top:4px;width:28px;height:32px}
   .track-label .collapse,.track-label .layer-order{min-height:36px}
+  #asset-panel #asset-color .field{min-height:44px}
+  #asset-color .swatch{min-height:40px}
+  #asset-color input{inset-block:0}
 }
 
 /* Local artwork import */
