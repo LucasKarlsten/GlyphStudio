@@ -184,7 +184,7 @@ Give time the clearest vertical line on the screen. A 2 px Mauve playhead descen
 | Disabled / busy | Muted symbol and text, no hover response. While generating art, reserve proof height and show a small progress label. |
 | Empty / invalid | Keep headings and field positions. Identify the affected field with a short message and an icon. Preserve the last valid value on rejected edits. |
 | Drag / trim | Show the active edge or object, exact time or position where available and a clear destination. Restore the resting state on cancellation. |
-| Welcome / tour | Reuse the same type scale, a single filled next action and quiet Back and Skip controls. Keep the highlighted target visible, with a focus outline distinct from object selection. |
+| Welcome / tour | Reuse the same type scale, a single filled next action and quiet Back and Skip controls. Outline each target with a 2 px Mauve ring drawn above the editor, with a slow outer pulse that is static under reduced motion. Never cover a target with the tour panel. |
 
 Selection, typing, key changes, scrubbing, playback and resizing update immediately. Allow 100 ms for hover color and 140 ms for a menu or tooltip to fade in. Honor reduced motion. Keep native semantics, existing names, keyboard shortcuts, focus restoration, touch targets and unsaved-work safeguards. The visual marks do not shrink interaction areas.
 

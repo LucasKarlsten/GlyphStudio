@@ -106,8 +106,14 @@
   </details>
 </dialog>
 <section id="onboarding-tour" aria-label="Glyph Studio walkthrough" hidden>
-  <h2 id="tour-title" tabindex="-1"></h2>
-  <p id="tour-copy"></p>
-  <div class="controls"><button id="tour-back">Back</button><button id="tour-next" class="primary">Next</button><button id="tour-skip">Skip tour</button></div>
+  <p id="tour-progress"></p>
+  <h2 id="tour-title" tabindex="-1" aria-describedby="tour-progress tour-copy"></h2>
+  <p id="tour-copy" role="status"></p>
+  <div id="tour-finish" hidden>
+    <button data-start="blank"><strong>Start from scratch</strong><span>An empty canvas</span></button>
+    <button data-start="startup"><strong>Glyph Studio template</strong><span>An animated wordmark in four layers</span></button>
+    <button data-start="demo"><strong>Spark template</strong><span>An icon, a title and a subtitle</span></button>
+  </div>
+  <div class="controls"><button id="tour-skip">Skip tour</button><button id="tour-back">Back</button><button id="tour-next" class="primary">Next</button></div>
 </section>
 <script type="module" src="./src/editor/main.mjs"></script></body></html>

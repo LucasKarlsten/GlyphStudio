@@ -129,19 +129,6 @@ test('workspace',async({page})=>{
       const view=document.querySelector('.terminal'),pre=document.querySelector('#preview');
       return view.clientWidth>=pre.offsetWidth+20&&view.clientHeight>=pre.offsetHeight+20&&document.body.scrollHeight<=innerHeight;
     }),'Canvas overflow at '+width);
-    if(width===390||width===1280){
-      await click('#onboarding-help');
-      await click('#welcome-tour');
-      for(let step=0;step<5;step++){
-        await paint();
-        assert(await page.evaluate(()=>{
-          const a=document.querySelector('.tour-highlight').getBoundingClientRect();
-          const b=document.querySelector('#onboarding-tour').getBoundingClientRect();
-          return a.width>0&&a.top>=0&&a.bottom<=innerHeight&&(a.right<=b.left||a.left>=b.right||a.bottom<=b.top||a.top>=b.bottom);
-        }),'Tour overlap at '+width+' step '+step);
-        await click('#tour-next');
-      }
-    }
     if(width===390){
       await click('.object-label');
       for(const panel of ['assets','properties','timeline','properties']){

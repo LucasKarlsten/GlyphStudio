@@ -9,6 +9,8 @@ import { DEFAULT_COLOR, PROJECT_LIMITS, validateProject } from '../engine/projec
 import { CLIP_TYPES, MAX_CLIPS, migrateProject, adjustClip, adjustObject, pasteItem, clamp } from '../engine/timeline.mjs';
 import { snapTime, moveKeyframe, stepFrame } from '../engine/keyframes.mjs';
 import { loadStartupProject } from '../examples/startup.mjs';
+import { createTimelineDemo } from '../examples/timeline-demo.mjs';
+import { createBlankProject } from '../examples/blank.mjs';
 import { bindOnboarding } from './onboarding.mjs';
 import { exportBash } from '../exporters/bash.mjs';
 import { PRESETS, presetClips } from '../engine/presets.mjs';
@@ -53,6 +55,8 @@ function stop(){
   cancelAnimationFrame(raf);
   updateTransport();
 }
+// Lets the tour follow edits, selection and playback. Set once the tour is ready.
+let followTour=()=>{};
 function record(before){past.push(before);if(past.length>100)past.shift();future.length=0;updateHistory();}
 let baseline=JSON.stringify(project), cleanLabel='Unchanged';
 function warn(event){
@@ -119,6 +123,7 @@ function preview(){
   $('track-time').textContent=time.toFixed(3)+' s';
   document.querySelectorAll('.playhead').forEach(e=>e.style.left=100*time/project.duration+'%');
   const handle=$('playhead-handle');if(handle){handle.setAttribute('aria-valuenow',String(time));handle.setAttribute('aria-valuetext',time.toFixed(3)+' seconds');}
+  followTour();
 }
 function updateSelectionOutline(){
   const l=object(),pre=$('preview'),overlay=$('selection-outline');
@@ -515,6 +520,7 @@ function timeline(){
   const handle=element('div','playhead playhead-handle');handle.id='playhead-handle';handle.tabIndex=0;handle.setAttribute('role','slider');handle.setAttribute('aria-label','Timeline playhead');handle.setAttribute('aria-valuemin','0');handle.setAttribute('aria-valuemax',String(project.duration));handle.title='Drag to scrub · Left/Right to step frames';ruler.rail.append(handle);bindScrub(ruler.rail);tracks.append(ruler.r);
   for(const l of [...project.layers].reverse()){
     const group=element('div','object-group');
+    group.dataset.layer=l.id;
     group.classList.toggle('current',l.id===selected);
     const a=row('','object-track');
     const toggle=button('',()=>{
@@ -783,6 +789,26 @@ $('save').onclick=()=>{
   }catch(e){fail(e);}
 };
 $('load').onclick=()=>{$('file').click();};
+// Undo brings the previous project back.
+function replaceProject(next,label='Loaded',at=0){
+  if(JSON.stringify(project)!==baseline&&!confirm('Replace this project and discard unsaved changes?'))return false;
+  change(()=>{project=next;selected=null;selection='none';clipId=null;keyTime=null;time=at;});
+  markClean(label);
+  return true;
+}
+// The ways to begin that the tour offers on its last step.
+const starts={
+  blank:async()=>[createBlankProject(),'Blank project ready. Add artwork to begin.'],
+  startup:async()=>[await loadStartupProject(),'Glyph Studio template opened. Press Play to watch it.'],
+  demo:async()=>[createTimelineDemo(),'Spark template opened. Press Play to watch it.'],
+};
+async function startProject(name){
+  const [next,message]=await starts[name]();
+  // Templates open on their finished frame, like the editor does.
+  const opened=replaceProject(next,'Unchanged',next.layers.length?next.duration:0);
+  msg(opened?message:'Current project retained.');
+  return opened;
+}
 $('file').onchange=async()=>{
   const file=$('file').files[0];
   if(!file)return;
@@ -793,13 +819,8 @@ $('file').onchange=async()=>{
     validateProject(raw);
     const next=migrateProject(raw);
     validateProject(next);
-    if(JSON.stringify(project)!==baseline&&!confirm('Replace this project and discard unsaved changes?')){
-      msg('Open canceled. Current project retained.');
-      return;
-    }
-    change(()=>{project=next;selected=null;selection='none';clipId=null;keyTime=null;time=0;});
-    markClean('Loaded');
-    msg('Project loaded.');
+    if(replaceProject(next))msg('Project loaded.');
+    else msg('Open canceled. Current project retained.');
   }catch(e){fail(e);}
 };
 $('export').onclick=()=>{try{download('banner.sh',exportBash(project,$('export-alignment').value),'text/x-shellscript');msg('Download requested for banner.sh. Run: bash banner.sh or zsh banner.sh');}catch(e){fail(e);}};
@@ -885,4 +906,5 @@ function reveal(target){
   const button=[...panels].find(b=>$(b.getAttribute('aria-controls')).contains(target));
   if(button?.getAttribute('aria-expanded')==='false')button.click();
 }
-layout();bindStage();draw();bindOnboarding(document,reveal);
+layout();bindStage();draw();
+followTour=bindOnboarding({project:()=>project,selected:()=>selected,time:()=>time,select,reveal,start:startProject});
