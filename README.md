@@ -6,13 +6,24 @@ An animation-first editor for short terminal animations. Import ASCII art, anima
 
 ## Run locally
 
-Requires Node.js 20+ for the local server and tests. No runtime npm dependencies or build step required for local development. The development dependencies are Wrangler, for deployment, and sharp, which Wrangler already installs, for icons. The home screen icons are rendered from `favicon.svg`. Run `npm run icons` after changing it, and commit the PNG files.
+Requires Node.js 20+ for the local server and tests. No runtime npm dependencies or build step required for local development. The development dependencies are Wrangler, for deployment, Playwright, for browser tests, and sharp, which Wrangler already installs, for icons. The home screen icons are rendered from `favicon.svg`. Run `npm run icons` after changing it, and commit the PNG files.
 
 ```sh
 npm run dev
 ```
 
 Open http://127.0.0.1:5173. For regression tests, run `npm test` (Bash required).
+
+### Browser tests
+
+`npm run test:browser` builds Studio, serves it on port 4173, runs `tests/*.browser.mjs` in Chromium and WebKit, and stops the server. CI runs the same command, one job per browser.
+
+- Install the browsers once, and again after a Playwright update: `npx playwright install --with-deps chromium webkit`.
+- One browser or test: `npm run test:browser -- --project chromium -g workspace`.
+- Step through a test: add `--ui` or `--debug`.
+- After a failure, run `npx playwright show-report coverage/browser-report`. The report has the failed assertion, a screenshot, the console and a trace. In CI, download the `browser-report-*` artifact, which is kept for 7 days.
+
+New tests import `test` from `tests/studio.mjs`, which opens the editor with empty storage and fails on uncaught errors.
 
 ## Static production build
 
