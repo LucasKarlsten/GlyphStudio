@@ -6,7 +6,7 @@ An animation-first editor for short terminal animations. Import ASCII art, anima
 
 ## Run locally
 
-Requires Node.js 20+ for the local server and tests. No runtime npm dependencies or build step required for local development. Wrangler is a deployment-only development dependency.
+Requires Node.js 20+ for the local server and tests. No runtime npm dependencies or build step required for local development. The development dependencies are Wrangler, for deployment, and sharp, which Wrangler already installs, for icons. The home screen icons are rendered from `favicon.svg`. Run `npm run icons` after changing it, and commit the PNG files.
 
 ```sh
 npm run dev

@@ -45,7 +45,7 @@ test('production smoke check distinguishes challenges from failures',async()=>{
   };
   const clean=await smoke(local,0);
   assert.equal(clean.failed,false);
-  assert.equal(clean.results.length,5);
+  assert.equal(clean.results.length,7);
   assert.ok(clean.results.every(r=>r.status==='verified'));
 
   const blocked=await smoke(challenge,0);

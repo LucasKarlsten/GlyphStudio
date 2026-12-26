@@ -8,7 +8,7 @@ const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 const output=join(root,'exports');
 const port=5173, host='127.0.0.1';
 const hosts=new Set(['127.0.0.1:5173','localhost:5173']);
-const types={'.woff2':'font/woff2','.txt':'text/plain','.html':'text/html; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.json':'application/json; charset=utf-8'};
+const types={'.woff2':'font/woff2','.txt':'text/plain','.html':'text/html; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.webmanifest':'application/manifest+json','.json':'application/json; charset=utf-8'};
 function json(res,status,data){res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});res.end(JSON.stringify(data));}
 export async function saveExport(project,alignment,directory=output){
   const script=exportBash(project,alignment);
